@@ -2,9 +2,13 @@
 
 ## Unreleased
 
+### Changed
+- List owners can now update their list when sharing it by email. ([#133](https://github.com/verbb/wishlist/issues/133)) (thanks @boboldehampsink).
+
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity template injection vulnerability.
+- Fixed list items not rendering when editing a list in the control panel on newer Craft 3 releases. ([#152](https://github.com/verbb/wishlist/pull/152)) (thanks @adrum).
 
 ## 1.4.18 - 2023-05-27
 
