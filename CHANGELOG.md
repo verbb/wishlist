@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Changed
-- List owners can now update their list when sharing it by email. ([#133](https://github.com/verbb/wishlist/issues/133)) (thanks @boboldehampsink).
+- Sharing a list by email now requires a valid sender and recipient email, and only passes their first name, last name and email to the email template.
 
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
