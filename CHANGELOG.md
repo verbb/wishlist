@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+- Sharing a list by email now requires a valid sender and recipient email, and only passes their first name, last name, full name and email to the email template.
+- GraphQL wishlist items linked to a user or address now return `null` for `element` unless the schema can query users.
+
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
 - Fixed a high-severity information disclosure vulnerability.
