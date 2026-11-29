@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed a high-severity object injection vulnerability.
+- Fixed a high-severity information disclosure vulnerability.
 
 ## 2.0.22 - 2026-10-17
 
