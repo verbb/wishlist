@@ -19,6 +19,7 @@ use craft\commerce\Plugin as Commerce;
 use craft\commerce\base\Purchasable;
 
 use yii\base\Exception;
+use yii\validators\EmailValidator;
 use yii\web\ForbiddenHttpException;
 use yii\web\HttpException;
 use yii\web\NotFoundHttpException;
@@ -72,6 +73,7 @@ class ListsController extends BaseController
         }
 
         $this->requirePermission('wishlist-manageListType:' . $listType->id);
+
         $variables['listType'] = $listType;
 
         $this->_prepareVariableArray($variables);
@@ -94,6 +96,7 @@ class ListsController extends BaseController
     public function actionDeleteList()
     {
         $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
         $session = Craft::$app->getSession();
 
@@ -444,8 +447,9 @@ class ListsController extends BaseController
         $this->enforceEnabledList($list);
         $this->enforceListPermissions($list);
 
-        $sender = $request->getRequiredParam('sender');
-        $recipient = $request->getRequiredParam('recipient');
+        // Create user elements for sender/recipient
+        $sender = $this->_createShareUser($request->getRequiredParam('sender'));
+        $recipient = $this->_createShareUser($request->getRequiredParam('recipient'));
 
         if (!$sender || !$recipient) {
             $message = Craft::t('wishlist', 'You must supply and sender and recipient');
@@ -454,10 +458,6 @@ class ListsController extends BaseController
 
             return $this->returnError($message);
         }
-
-        // Create user elements for sender/recipient
-        $sender = new User($sender);
-        $recipient = new User($recipient);
 
         $variables = [
             'list' => $list,
@@ -506,6 +506,7 @@ class ListsController extends BaseController
     {
         if (!$list->getType()) {
             Craft::error('Attempting to access a list that doesn’t have a type', __METHOD__);
+
             throw new HttpException(404);
         }
 
@@ -520,6 +521,33 @@ class ListsController extends BaseController
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Builds an unsaved user for the share email from the posted name and email only. Passing the raw
+     * request array to the constructor would let it set any property, event handler or behaviour.
+     */
+    private function _createShareUser($attributes)
+    {
+        if (!is_array($attributes)) {
+            return null;
+        }
+
+        $values = [];
+
+        foreach (['firstName', 'lastName', 'email'] as $attribute) {
+            $value = $attributes[$attribute] ?? null;
+
+            if (is_scalar($value) && trim((string)$value) !== '') {
+                $values[$attribute] = trim((string)$value);
+            }
+        }
+
+        if (!isset($values['email']) || !(new EmailValidator())->validate($values['email'])) {
+            return null;
+        }
+
+        return new User($values);
+    }
 
     private function _prepareVariableArray(&$variables)
     {
@@ -539,7 +567,7 @@ class ListsController extends BaseController
 
         if (!empty($variables['listTypeHandle'])) {
             $variables['listType'] = Wishlist::$plugin->getListTypes()->getListTypeByHandle($variables['listTypeHandle']);
-        } else if (!empty($variables['listTypeHandleId'])) {
+        } elseif (!empty($variables['listTypeHandleId'])) {
             $variables['listType'] = Wishlist::$plugin->getListTypes()->getListTypeById($variables['listTypeId']);
         }
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed a high-severity object injection vulnerability.
+
 ## 1.4.18 - 2023-05-27
 
 ### Added
