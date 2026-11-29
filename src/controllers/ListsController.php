@@ -13,6 +13,7 @@ use craft\commerce\Plugin as Commerce;
 use craft\commerce\base\Purchasable;
 
 use yii\base\Exception;
+use yii\validators\EmailValidator;
 use yii\web\HttpException;
 use yii\web\Response;
 
@@ -66,6 +67,7 @@ class ListsController extends BaseController
         }
 
         $this->requirePermission('wishlist-manageListType:' . $listType->uid);
+
         $variables['listType'] = $listType;
 
         $this->_prepareVariableArray($variables);
@@ -88,6 +90,7 @@ class ListsController extends BaseController
     public function actionDeleteList(): ?Response
     {
         $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
         $session = Craft::$app->getSession();
 
@@ -260,7 +263,7 @@ class ListsController extends BaseController
                     if (!Craft::$app->getElements()->deleteElement($item)) {
                         $errors[$itemId] = new ItemError('Unable to delete item from list.', ['item' => $item]);
                     }
-                } else if (!Wishlist::$plugin->getItems()->saveElement($item)) {
+                } elseif (!Wishlist::$plugin->getItems()->saveElement($item)) {
                     $errors[$itemId] = new ItemError('Unable to update item in list.', ['item' => $item]);
                 }
 
@@ -437,8 +440,9 @@ class ListsController extends BaseController
         $this->enforceEnabledList($list);
         $this->enforceListPermissions($list);
 
-        $sender = $request->getRequiredParam('sender');
-        $recipient = $request->getRequiredParam('recipient');
+        // Create user elements for sender/recipient
+        $sender = $this->_createShareUser($request->getRequiredParam('sender'));
+        $recipient = $this->_createShareUser($request->getRequiredParam('recipient'));
 
         if (!$sender || !$recipient) {
             $message = Craft::t('wishlist', 'You must supply and sender and recipient');
@@ -447,10 +451,6 @@ class ListsController extends BaseController
 
             return $this->returnError($message);
         }
-
-        // Create user elements for sender/recipient
-        $sender = new User($sender);
-        $recipient = new User($recipient);
 
         $variables = [
             'list' => $list,
@@ -495,6 +495,42 @@ class ListsController extends BaseController
     // Private Methods
     // =========================================================================
 
+    /**
+     * Builds an unsaved user for the share email from the posted names and email only. Passing the raw
+     * request array to the constructor would let it set any property, event handler or behaviour.
+     */
+    private function _createShareUser(mixed $attributes): ?User
+    {
+        if (!is_array($attributes)) {
+            return null;
+        }
+
+        $values = [];
+
+        foreach (['firstName', 'lastName', 'fullName', 'email'] as $attribute) {
+            $value = $attributes[$attribute] ?? null;
+
+            if (is_scalar($value) && trim((string)$value) !== '') {
+                $values[$attribute] = trim((string)$value);
+            }
+        }
+
+        if (!isset($values['email']) || !(new EmailValidator())->validate($values['email'])) {
+            return null;
+        }
+
+        // Craft only derives `fullName` when a user is saved, and this one never is.
+        if (!isset($values['fullName'])) {
+            $fullName = trim(($values['firstName'] ?? '') . ' ' . ($values['lastName'] ?? ''));
+
+            if ($fullName !== '') {
+                $values['fullName'] = $fullName;
+            }
+        }
+
+        return new User($values);
+    }
+
     private function _prepareVariableArray(&$variables): void
     {
         // List related checks
@@ -513,7 +549,7 @@ class ListsController extends BaseController
 
         if (!empty($variables['listTypeHandle'])) {
             $variables['listType'] = Wishlist::$plugin->getListTypes()->getListTypeByHandle($variables['listTypeHandle']);
-        } else if (!empty($variables['listTypeHandleId'])) {
+        } elseif (!empty($variables['listTypeHandleId'])) {
             $variables['listType'] = Wishlist::$plugin->getListTypes()->getListTypeById($variables['listTypeId']);
         }
 
