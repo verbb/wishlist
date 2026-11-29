@@ -519,15 +519,6 @@ class ListsController extends BaseController
             return null;
         }
 
-        // Craft only derives `fullName` when a user is saved, and this one never is.
-        if (!isset($values['fullName'])) {
-            $fullName = trim(($values['firstName'] ?? '') . ' ' . ($values['lastName'] ?? ''));
-
-            if ($fullName !== '') {
-                $values['fullName'] = $fullName;
-            }
-        }
-
         return new User($values);
     }
 
