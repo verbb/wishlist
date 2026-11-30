@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.23 - 2026-11-30
 
 ### Changed
 - Sharing a list by email now requires a valid sender and recipient email, and only passes their first name, last name, full name and email to the email template.
