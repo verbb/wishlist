@@ -6,8 +6,8 @@
 - Sharing a list by email now requires a valid sender and recipient email, and only passes their first name, last name and email to the email template.
 
 ### Fixed
-- Fixed a critical-severity object injection vulnerability.
-- Fixed a high-severity template injection vulnerability.
+- Fixed a critical-severity object injection vulnerability. ([GHSA-wcrw-m9jm-8982](https://github.com/verbb/wishlist/security/advisories/GHSA-wcrw-m9jm-8982))
+- Fixed a high-severity template injection vulnerability. ([GHSA-9g3h-8q45-f4c3](https://github.com/verbb/wishlist/security/advisories/GHSA-9g3h-8q45-f4c3))
 
 ## 1.4.18 - 2023-05-27
 
