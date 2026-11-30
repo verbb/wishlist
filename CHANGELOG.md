@@ -6,7 +6,7 @@
 - Sharing a list by email now requires a valid sender and recipient email, and only passes their first name, last name and email to the email template.
 
 ### Fixed
-- Fixed a high-severity object injection vulnerability.
+- Fixed a critical-severity object injection vulnerability.
 - Fixed a high-severity template injection vulnerability.
 
 ## 1.4.18 - 2023-05-27
