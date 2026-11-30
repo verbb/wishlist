@@ -89,12 +89,12 @@
 
 ### Changed
 - List reference and guest session ID queries now require exact values, and guest session IDs are no longer available through GraphQL or serialized element responses.
-- Route plugin settings through the plugin’s authorized settings controller.
+- Route plugin settings through the plugin’s authorized settings controller. ([GHSA-9g3h-8q45-f4c3](https://github.com/verbb/wishlist/security/advisories/GHSA-9g3h-8q45-f4c3))
 
 ### Fixed
 - Fixed moderate-severity information disclosure and authorization vulnerabilities affecting shared lists and guest ownership.
 - Fixed ownership and item-binding checks for list management and shared add-to-cart requests.
-- Fixed share-by-email requests accepting unsupported Craft user properties.
+- Fixed share-by-email requests accepting unsupported Craft user properties. ([GHSA-wcrw-m9jm-8982](https://github.com/verbb/wishlist/security/advisories/GHSA-wcrw-m9jm-8982))
 
 ## 3.0.20 - 2026-09-23
 
