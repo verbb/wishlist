@@ -7,7 +7,7 @@
 - GraphQL wishlist items linked to a user or address now return `null` for `element` unless the schema can query users.
 
 ### Fixed
-- Fixed a high-severity object injection vulnerability.
+- Fixed a high-severity object injection vulnerability. ([GHSA-wcrw-m9jm-8982](https://github.com/verbb/wishlist/security/advisories/GHSA-wcrw-m9jm-8982))
 - Fixed a high-severity information disclosure vulnerability.
 
 ## 2.0.22 - 2026-10-17
@@ -18,7 +18,7 @@
 ## 2.0.21 - 2026-09-23
 
 ### Fixed
-- Fix a settings authorization vulnerability.
+- Fix a settings authorization vulnerability. ([GHSA-9g3h-8q45-f4c3](https://github.com/verbb/wishlist/security/advisories/GHSA-9g3h-8q45-f4c3))
 
 ## 2.0.20 - 2026-08-20
 
