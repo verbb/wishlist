@@ -40,5 +40,8 @@
         "handle": "wishlist",
         "changelogUrl": "https://raw.githubusercontent.com/verbb/wishlist/craft-5/CHANGELOG.md",
         "class": "verbb\\wishlist\\Wishlist"
+    },
+    "config": {
+        "sort-packages": true
     }
 }
