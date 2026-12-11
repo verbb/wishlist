@@ -9,7 +9,7 @@ Wishlist's permissions are for the staff who look after your customers' lists in
 | Access Wishlist | Reach Wishlist's section of the control panel. |
 | Manage list types | Open **List Types** to create, edit and delete list types. |
 | Manage lists | Show **Lists** in Wishlist's navigation. The permissions nested under it decide which lists can be seen and changed. |
-| Manage “{type}” lists | See that list type's lists on the **Lists** screen, and create, edit and delete them in the control panel. |
+| Manage “{type}” lists | See that list type's lists on the **Lists** screen, and create, edit and delete them in the control panel. Its lists are also counted in the [popular items](docs:feature-tour/popular-items) widgets and sidebar count. |
 | Manage other users’ “{type}” lists | On the front end, change, clear and delete other people's lists of that type, and add or remove their items, the same way the list's owner can. |
 
 Each list type gets its own pair of permissions nested under **Manage lists**, labelled with the list type's name, such as **Manage “Wishlist” lists** and **Manage other users’ “Wishlist” lists**. They're built from your list types, so a new type's permissions appear as soon as it's saved and disappear when it's deleted. They're tied to the list type rather than its name, so renaming a type keeps the access you've already given.

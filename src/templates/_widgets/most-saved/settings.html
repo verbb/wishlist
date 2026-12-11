@@ -1,0 +1,52 @@
+{% import '_includes/forms' as forms %}
+
+{{ forms.selectField({
+    label: 'List Type' | t('wishlist'),
+    instructions: 'Only count saves from lists of this type.' | t('wishlist'),
+    id: 'listTypeId',
+    name: 'listTypeId',
+    options: listTypeOptions,
+    value: widget.listTypeId,
+}) }}
+
+{{ forms.selectField({
+    label: 'Element Type' | t('wishlist'),
+    instructions: 'Only rank items of this element type, such as entries or products.' | t('wishlist'),
+    id: 'elementType',
+    name: 'elementType',
+    options: elementTypeOptions,
+    value: widget.elementType,
+}) }}
+
+{% if siteOptions %}
+    {{ forms.selectField({
+        label: 'Site' | t('app'),
+        instructions: 'Only count items saved from this site.' | t('wishlist'),
+        id: 'siteId',
+        name: 'siteId',
+        options: siteOptions,
+        value: widget.siteId,
+    }) }}
+{% endif %}
+
+{{ forms.selectField({
+    label: 'Date Range' | t('wishlist'),
+    instructions: 'Only count items saved within this period.' | t('wishlist'),
+    id: 'dateRange',
+    name: 'dateRange',
+    options: dateRangeOptions,
+    value: widget.dateRange,
+}) }}
+
+{{ forms.textField({
+    label: 'Limit' | t('app'),
+    instructions: 'The maximum number of items to show.' | t('wishlist'),
+    id: 'limit',
+    name: 'limit',
+    type: 'number',
+    min: 1,
+    max: 100,
+    size: 4,
+    value: widget.limit,
+    errors: widget.getErrors('limit'),
+}) }}

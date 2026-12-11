@@ -16,8 +16,11 @@ use verbb\wishlist\integrations\feedme\WishlistList as FeedMeWishlistList;
 use verbb\wishlist\models\Settings;
 use verbb\wishlist\services\ListTypes;
 use verbb\wishlist\variables\WishlistVariable;
+use verbb\wishlist\widgets\MostSaved;
+use verbb\wishlist\widgets\Usage;
 
 use Craft;
+use craft\base\Element;
 use craft\base\Model;
 use craft\base\Plugin;
 use craft\console\Application as ConsoleApplication;
@@ -27,6 +30,7 @@ use craft\controllers\UsersController;
 use craft\events\DefineConsoleActionsEvent;
 use craft\events\DefineEditUserScreensEvent;
 use craft\events\DefineFieldLayoutFieldsEvent;
+use craft\events\DefineMetadataEvent;
 use craft\events\RebuildConfigEvent;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterEmailMessagesEvent;
@@ -38,6 +42,7 @@ use craft\events\RegisterUserPermissionsEvent;
 use craft\enums\CmsEdition;
 use craft\helpers\UrlHelper;
 use craft\models\FieldLayout;
+use craft\services\Dashboard;
 use craft\services\Elements;
 use craft\services\Fields;
 use craft\services\Gc;
@@ -61,7 +66,7 @@ class Wishlist extends Plugin
 
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
-    public string $schemaVersion = '1.1.2';
+    public string $schemaVersion = '1.1.3';
     public string $minVersionRequired = '1.4.11';
 
 
@@ -93,6 +98,8 @@ class Wishlist extends Plugin
         if (Craft::$app->getRequest()->getIsCpRequest()) {
             $this->_registerCpRoutes();
             $this->_registerFieldLayoutListener();
+            $this->_registerWidgets();
+            $this->_registerElementMetadata();
         }
 
         if (Craft::$app->getRequest()->getIsConsoleRequest()) {
@@ -359,6 +366,41 @@ class Wishlist extends Plugin
                 }
             });
         }
+    }
+
+    private function _registerWidgets(): void
+    {
+        Event::on(Dashboard::class, Dashboard::EVENT_REGISTER_WIDGET_TYPES, function(RegisterComponentTypesEvent $event) {
+            $event->types[] = Usage::class;
+            $event->types[] = MostSaved::class;
+        });
+    }
+
+    private function _registerElementMetadata(): void
+    {
+        // Show how many lists an element is saved to in its edit screen sidebar
+        Event::on(Element::class, Element::EVENT_DEFINE_METADATA, function(DefineMetadataEvent $event) {
+            $element = $event->sender;
+
+            // Limit this to element types that have been saved to a list, so unrelated elements don't show a zero count
+            if (!$element->id || !in_array($element::class, $this->getStats()->getSavedElementTypes(), true)) {
+                return;
+            }
+
+            $listTypeIds = $this->getListTypes()->getEditableListTypeIds();
+
+            if (!$listTypeIds) {
+                return;
+            }
+
+            $label = Craft::t('wishlist', '{pluginName} Saves', ['pluginName' => $this->getPluginName()]);
+
+            $event->metadata[$label] = function() use ($element, $listTypeIds) {
+                $count = $this->getStats()->getSaveCount($element, ['listTypeId' => $listTypeIds]);
+
+                return Craft::$app->getFormatter()->asInteger($count);
+            };
+        });
     }
 
     private function _registerFieldLayoutListener(): void

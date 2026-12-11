@@ -91,6 +91,8 @@ class Install extends Migration
 
         $this->createIndex(null, '{{%wishlist_items}}', ['elementSiteId'], false);
         $this->createIndex(null, '{{%wishlist_items}}', ['listId'], false);
+        $this->createIndex(null, '{{%wishlist_items}}', ['elementId', 'listId'], false);
+        $this->createIndex(null, '{{%wishlist_items}}', ['elementClass'], false);
     }
 
     public function addForeignKeys(): void

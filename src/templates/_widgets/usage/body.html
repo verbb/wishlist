@@ -1,0 +1,24 @@
+<table class="data fullwidth">
+    <tbody>
+        <tr>
+            <th scope="row">{{ 'Lists' | t('wishlist') }}</th>
+            <td class="rightalign">{{ summary.lists | number }}</td>
+        </tr>
+        <tr>
+            <th scope="row">{{ 'Users with Lists' | t('wishlist') }}</th>
+            <td class="rightalign">{{ summary.users | number }}</td>
+        </tr>
+        <tr>
+            <th scope="row">{{ 'Guest Lists' | t('wishlist') }}</th>
+            <td class="rightalign">{{ summary.guestLists | number }}</td>
+        </tr>
+        <tr>
+            <th scope="row">{{ 'Saved Items' | t('wishlist') }}</th>
+            <td class="rightalign">{{ summary.items | number }}</td>
+        </tr>
+        <tr>
+            <th scope="row">{{ 'Unique Saved Items' | t('wishlist') }}</th>
+            <td class="rightalign">{{ summary.elements | number }}</td>
+        </tr>
+    </tbody>
+</table>

@@ -15,6 +15,7 @@
         "children": [
             "feature-tour/lists",
             "feature-tour/items",
+            "feature-tour/popular-items",
             "feature-tour/permissions"
         ]
     },
@@ -35,6 +36,7 @@
             "template-guides/managing-items",
             "template-guides/managing-lists",
             "template-guides/getting-list-items",
+            "template-guides/showing-popular-items",
             "template-guides/add-to-cart",
             "template-guides/sharing-lists",
             "template-guides/pdf-template"

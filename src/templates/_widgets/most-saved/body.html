@@ -1,0 +1,26 @@
+{% if rows %}
+    <table class="data fullwidth">
+        <thead>
+            <tr>
+                <th scope="col">{{ 'Item' | t('wishlist') }}</th>
+                <th scope="col" class="rightalign">{{ 'Saves' | t('wishlist') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    <td>{{ elementChip(row.element) }}</td>
+                    <td class="rightalign">{{ row.saves | number }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <p class="zilch small">
+        {% if dateRange %}
+            {{ 'No items were saved in this period.' | t('wishlist') }}
+        {% else %}
+            {{ 'No items have been saved yet.' | t('wishlist') }}
+        {% endif %}
+    </p>
+{% endif %}

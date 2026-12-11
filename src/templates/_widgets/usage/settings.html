@@ -1,0 +1,10 @@
+{% import '_includes/forms' as forms %}
+
+{{ forms.selectField({
+    label: 'List Type' | t('wishlist'),
+    instructions: 'Only count lists of this type.' | t('wishlist'),
+    id: 'listTypeId',
+    name: 'listTypeId',
+    options: listTypeOptions,
+    value: widget.listTypeId,
+}) }}

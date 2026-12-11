@@ -65,6 +65,16 @@ class WishlistVariable
         return Wishlist::$plugin->getLists()->getInUserLists($element);
     }
 
+    public function getSaveCount(ElementInterface $element, array $criteria = []): int
+    {
+        return Wishlist::$plugin->getStats()->getSaveCount($element, $criteria);
+    }
+
+    public function getMostSaved(array $criteria = []): array
+    {
+        return Wishlist::$plugin->getStats()->getMostSaved($criteria);
+    }
+
 
     // Deprecated Methods
     // =========================================================================
