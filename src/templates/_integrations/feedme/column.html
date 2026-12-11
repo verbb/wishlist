@@ -1,0 +1,4 @@
+{% set listTypeId = feed.elementGroup[elementType] ?? null %}
+{% set listType = craft.wishlist.plugin.listTypes.getAllListTypes() | filter(listType => listType.id == listTypeId) | first %}
+
+{{ listType ? listType.name | t('site') : '' }}

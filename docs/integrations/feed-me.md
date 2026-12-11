@@ -1,0 +1,75 @@
+# Feed Me
+Wishlist adds two element types to [Feed Me](https://plugins.craftcms.com/feed-me), so you can import lists and their items from JSON, XML or CSV. This is useful for moving wishlists from another site, such as rebuilding a store and bringing each customer's saved products across, or for creating lists in bulk from another system.
+
+Install Feed Me alongside Wishlist, then create a feed as you normally would. When you choose the element type, you'll see **Wishlist List** and **Wishlist Item**. Both ask for a **List Type**, and the feed only creates and updates lists or items of that type.
+
+Users must exist before you import their lists, because both element types link to existing users. If you're moving users from another site as well, import them first with Feed Me's own User element type.
+
+## Importing Lists
+A **Wishlist List** feed creates one list per row. You can map the following, along with any custom fields in the list type's list field layout.
+
+- **Title**. If you don't map it, the list is named after its list type, the same as a list created on the front end.
+- **Reference**. The list's reference is used in share and PDF links. Import it to keep those links working after a move, or leave it unmapped to create a new one.
+- **Owner**. Match users by email, ID, username, full name or a custom field on the user field layout. When a value doesn't match anyone, the list is given to the **Default Owner** you choose.
+- **Default List**. Whether this is the owner's default list of this type.
+- **Date Created** and **Enabled**.
+
+To re-run a list feed without creating duplicates, choose **Reference** as the unique identifier. If each person only ever has one list of this type, **Owner** works as well.
+
+## Importing Items
+A **Wishlist Item** feed adds one item per row. Each item needs a list and an element.
+
+The **List** field finds the list to add the item to. Choose how the feed's value should be matched.
+
+- **List ID**, **Reference** or **Title** find a list of the feed's list type.
+- **Owner Email**, **Owner Username** or **Owner ID** find that person's list of this type, preferring their default list. Enable **Create a list for owners who don't have one** to create a list for anyone who doesn't have one yet.
+
+Matching by owner means a single feed of items can rebuild everyone's wishlist without importing the lists first. Import the lists first when you need their titles, references, dates or custom fields.
+
+The **Element** field is the element being saved, such as an entry or a Commerce product. Choose its element type, then how the feed's value is matched. You can match by ID, title, slug, URI, SKU (when Commerce is installed), or a custom field.
+
+You can also map the item's **Options** as a JSON object, such as `{"size":"9"}`, along with **Date Created**, **Enabled** and any custom fields in the list type's item field layout.
+
+To re-run an item feed without creating duplicates, choose both **List** and **Element** as unique identifiers.
+
+## An Example Migration
+Say you're moving a Commerce store to a new site. On the old site, export the lists and the items as two JSON files. The list export has one entry per list.
+
+```json
+{
+    "lists": [
+        {
+            "reference": "x7Hk2pQa9z",
+            "title": "Birthday Ideas",
+            "owner": "alice@example.com",
+            "created": "2023-05-01 10:00:00"
+        }
+    ]
+}
+```
+
+The item export has one entry per item, with the reference of the list it belongs to and the SKU of the variant that was saved.
+
+```json
+{
+    "items": [
+        { "list": "x7Hk2pQa9z", "sku": "SHOE-RED-9", "options": "{\"size\":\"9\"}" },
+        { "list": "x7Hk2pQa9z", "sku": "HAT-BLUE", "options": "" }
+    ]
+}
+```
+
+Create a **Wishlist List** feed from the first file, with `lists` as the primary element. Map **Reference**, **Title**, **Owner** (matched by email) and **Date Created**, and choose **Reference** as the unique identifier.
+
+Then create a **Wishlist Item** feed from the second file, with `items` as the primary element. Map **List** to `list`, matched by **Reference**. Map **Element** to `sku`, with the element type set to **Variant** and matched by **SKU**, and map **Options** to `options`. Choose **List** and **Element** as the unique identifiers.
+
+Run the list feed first, then the item feed.
+
+## Rows That Can't Be Imported
+A row is skipped when its list, owner or element can't be found, when its element type isn't supported, or when its options aren't valid JSON. The Feed Me logs show the reason, such as “No list of this type found where `reference` is `x7Hk2pQa9z`.”
+
+When you run a feed from the console, add `--continue-on-error` to carry on past a skipped row. Without it, Feed Me stops at the first one.
+
+```bash
+php craft feed-me/feeds/queue 1 --continue-on-error
+```

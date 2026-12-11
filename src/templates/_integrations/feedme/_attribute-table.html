@@ -1,0 +1,16 @@
+{# Renders a mapping table for element attributes. Plugin-specific mapping fields set `template`, the rest use Feed Me's field templates. #}
+<table class="feedme-mapping data fullwidth collapsible">
+    <thead>
+        <th>{{ 'Field' | t('feed-me') }}</th>
+        <th>{{ 'Feed Element' | t('feed-me') }}</th>
+        <th>{{ 'Default Value' | t('feed-me') }}</th>
+    </thead>
+    <tbody>
+        {% for field in fields %}
+            {% set template = field.template ?? ('feed-me/_includes/fields/' ~ (field.type ?? 'default')) %}
+            {% set variables = field | merge({ feed: feed, feedData: feedData, attribute: true }) %}
+
+            {% include template ignore missing with variables only %}
+        {% endfor %}
+    </tbody>
+</table>

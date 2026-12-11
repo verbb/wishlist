@@ -11,6 +11,8 @@ use verbb\wishlist\gql\interfaces\ItemInterface;
 use verbb\wishlist\gql\queries\ListQuery;
 use verbb\wishlist\gql\queries\ItemQuery;
 use verbb\wishlist\helpers\ProjectConfigData;
+use verbb\wishlist\integrations\feedme\WishlistItem as FeedMeWishlistItem;
+use verbb\wishlist\integrations\feedme\WishlistList as FeedMeWishlistList;
 use verbb\wishlist\models\Settings;
 use verbb\wishlist\services\ListTypes;
 use verbb\wishlist\variables\WishlistVariable;
@@ -49,6 +51,9 @@ use craft\web\twig\variables\CraftVariable;
 use yii\base\Event;
 use yii\web\User;
 
+use craft\feedme\events\RegisterFeedMeElementsEvent;
+use craft\feedme\services\Elements as FeedMeElements;
+
 class Wishlist extends Plugin
 {
     // Properties
@@ -83,6 +88,7 @@ class Wishlist extends Plugin
         $this->_registerGarbageCollection();
         $this->_registerTemplateHooks();
         $this->_registerGraphQl();
+        $this->_registerFeedMeSupport();
 
         if (Craft::$app->getRequest()->getIsCpRequest()) {
             $this->_registerCpRoutes();
@@ -225,6 +231,18 @@ class Wishlist extends Plugin
         Event::on(Elements::class, Elements::EVENT_REGISTER_ELEMENT_TYPES, function(RegisterComponentTypesEvent $event) {
             $event->types[] = ListElement::class;
             $event->types[] = Item::class;
+        });
+    }
+
+    private function _registerFeedMeSupport(): void
+    {
+        if (!class_exists(FeedMeElements::class)) {
+            return;
+        }
+
+        Event::on(FeedMeElements::class, FeedMeElements::EVENT_REGISTER_FEED_ME_ELEMENTS, function(RegisterFeedMeElementsEvent $event) {
+            $event->elements[] = FeedMeWishlistList::class;
+            $event->elements[] = FeedMeWishlistItem::class;
         });
     }
 

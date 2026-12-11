@@ -434,6 +434,9 @@ class Item extends Element
         } else {
             $record = new ItemRecord();
             $record->id = $this->id;
+
+            // Item queries read the date from this record, so keep it in step with the element, which may have an imported date
+            $record->dateCreated = $this->dateCreated;
         }
 
         $record->elementId = $this->elementId;

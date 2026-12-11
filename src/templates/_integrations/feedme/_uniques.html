@@ -1,0 +1,27 @@
+{% import '_includes/forms' as forms %}
+
+{% set uniqueFields = fields %}
+
+{% if fieldLayout %}
+    {% for field in fieldLayout.getCustomFields() %}
+        {% set uniqueFields = uniqueFields | merge([{ name: field.name, handle: field.handle, type: className(field) }]) %}
+    {% endfor %}
+{% endif %}
+
+<hr>
+
+<h2 id="wishlist-uniques-label">{{ 'Set a unique identifier to match against existing elements' | t('feed-me') }}</h2>
+
+<p>{{ 'Select the fields you want to use to check for existing elements. When selected, Feed Me will look for existing elements that match the fields provided below and either update, or skip depending on your choice of Import Strategy.' | t('feed-me') }}</p>
+
+<fieldset class="feedme-uniques" aria-labelledby="wishlist-uniques-label">
+    {% for field in uniqueFields %}
+        {% if field and craft.feedme.fieldCanBeUniqueId(field) %}
+            {{ forms.checkboxField({
+                name: 'fieldUnique[' ~ field.handle ~ ']',
+                label: field.name,
+                checked: feed.fieldUnique[field.handle] ?? '',
+            }) }}
+        {% endif %}
+    {% endfor %}
+</fieldset>

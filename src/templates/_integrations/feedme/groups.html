@@ -1,0 +1,11 @@
+{% import '_includes/forms' as forms %}
+
+{{ forms.selectField({
+    label: 'List Type' | t('wishlist'),
+    instructions: 'Choose the list type you want to save your feed data into.' | t('wishlist'),
+    id: 'elementGroup-' ~ elementType,
+    name: 'elementGroup[' ~ elementType ~ ']',
+    options: craft.feedme.getSelectOptions(element.groups),
+    value: feed.elementGroup[elementType] ?? '',
+    required: true,
+}) }}

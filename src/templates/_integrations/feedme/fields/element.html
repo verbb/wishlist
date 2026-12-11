@@ -1,0 +1,42 @@
+{% import '_includes/forms' as forms %}
+
+{% extends 'feed-me/_includes/fields/_base' %}
+
+{% block extraSettings %}
+    <div class="element-match">
+        <span>{{ 'Element type:' | t('wishlist') }}</span>
+
+        {{ forms.selectField({
+            name: 'options[elementType]',
+            value: hash_get(feed.fieldMapping, optionsPath ~ '.elementType') ?: 'craft\\elements\\Entry',
+            options: elementTypes,
+        }) }}
+    </div>
+
+    <div class="element-match">
+        <span>{{ 'Data provided for this element is:' | t('feed-me') }}</span>
+
+        {% set matchAttributes = [
+            { value: 'id', label: 'ID' | t('app') },
+            { value: 'title', label: 'Title' | t('app') },
+            { value: 'slug', label: 'Slug' | t('app') },
+            { value: 'uri', label: 'URI' | t('app') },
+        ] %}
+
+        {% if craft.app.plugins.isPluginEnabled('commerce') %}
+            {% set matchAttributes = matchAttributes | merge([{ value: 'sku', label: 'SKU' | t('commerce') }]) %}
+        {% endif %}
+
+        {% for field in craft.app.fields.getAllFields() %}
+            {% if craft.feedme.fieldCanBeUniqueId(field) %}
+                {% set matchAttributes = matchAttributes | merge([{ value: field.handle, label: field.name | t('site') }]) %}
+            {% endif %}
+        {% endfor %}
+
+        {{ forms.selectField({
+            name: 'options[match]',
+            value: hash_get(feed.fieldMapping, optionsPath ~ '.match') ?: 'id',
+            options: matchAttributes,
+        }) }}
+    </div>
+{% endblock %}

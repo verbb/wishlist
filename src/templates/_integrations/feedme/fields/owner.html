@@ -1,0 +1,23 @@
+{# Feed Me's users mapping without its “create users” option, which doesn't apply to list owners #}
+{% import '_includes/forms' as forms %}
+
+{% extends 'feed-me/_includes/fields/_base' %}
+
+{% block extraSettings %}
+    <div class="element-match">
+        <span>{{ 'Data provided for this user is:' | t('feed-me') }}</span>
+
+        {% set matchAttributes = [
+            { value: 'email', label: 'Email' | t('app') },
+            { value: 'id', label: 'ID' | t('app') },
+            { value: 'username', label: 'Username' | t('app') },
+            { value: 'fullName', label: 'Full Name' | t('app') },
+        ] | merge(craft.feedme.getRelationFieldMatchOptions('craft\\fields\\Users', feed, null)) %}
+
+        {{ forms.selectField({
+            name: 'options[match]',
+            value: hash_get(feed.fieldMapping, optionsPath ~ '.match') ?: 'email',
+            options: matchAttributes,
+        }) }}
+    </div>
+{% endblock %}

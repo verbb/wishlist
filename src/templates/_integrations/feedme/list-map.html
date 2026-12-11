@@ -1,0 +1,88 @@
+{% set listTypeId = feed.elementGroup[feed.elementType] ?? null %}
+{% set listType = craft.wishlist.plugin.listTypes.getAllListTypes() | filter(listType => listType.id == listTypeId) | first %}
+{% set fieldLayout = listType ? listType.getListFieldLayout() : null %}
+
+{% set fields = [{
+    name: 'Title' | t('app'),
+    handle: 'title',
+    instructions: 'If not set, the list type’s name is used.' | t('wishlist'),
+    default: {
+        type: 'text',
+    },
+}, {
+    name: 'Reference' | t('wishlist'),
+    handle: 'reference',
+    instructions: 'The list’s reference, used in share and PDF links. If not set, a new reference is created.' | t('wishlist'),
+    default: {
+        type: 'text',
+    },
+}, {
+    template: 'wishlist/_integrations/feedme/fields/owner',
+    name: 'Owner' | t('wishlist'),
+    handle: 'userId',
+    instructions: 'The user who owns the list. If the value doesn’t match a user, the default owner is used.' | t('wishlist'),
+    default: {
+        type: 'elementselect',
+        options: {
+            elementType: 'craft\\elements\\User',
+            selectionLabel: 'Default Owner' | t('wishlist'),
+            limit: 1,
+        },
+    },
+}, {
+    name: 'Default List' | t('wishlist'),
+    handle: 'default',
+    instructions: 'Whether this is the owner’s default list of this type.' | t('wishlist'),
+    default: {
+        type: 'select',
+        options: [
+            { label: 'Don’t import' | t('wishlist'), value: '' },
+            { label: 'Yes' | t('app'), value: '1' },
+            { label: 'No' | t('app'), value: '0' },
+        ],
+    },
+}, {
+    type: 'date',
+    name: 'Date Created' | t('app'),
+    handle: 'dateCreated',
+    instructions: 'Accepts Unix timestamp, or just about any English textual datetime description.' | t('feed-me'),
+    default: {
+        type: 'dateTime',
+    },
+}, {
+    name: 'Enabled' | t('app'),
+    handle: 'enabled',
+    instructions: 'Choose either a default status from the list or the imported field that will contain the status.' | t('feed-me'),
+    default: {
+        type: 'select',
+        options: [
+            { label: 'Don’t import' | t('wishlist'), value: '' },
+            { label: 'Enabled' | t('app'), value: '1' },
+            { label: 'Disabled' | t('app'), value: '0' },
+        ],
+    },
+}, {
+    name: 'List ID' | t('wishlist'),
+    handle: 'id',
+    instructions: '<strong class="error">Warning: </strong>This should only be used for an existing list ID.' | t('wishlist'),
+    default: {
+        type: 'text',
+    },
+}] %}
+
+<h2>{{ 'List Fields' | t('wishlist') }}</h2>
+
+{% include 'wishlist/_integrations/feedme/_attribute-table' %}
+
+{% include 'wishlist/_integrations/feedme/_layout-fields' with {
+    heading: 'List Fields' | t('wishlist'),
+} %}
+
+{% include 'wishlist/_integrations/feedme/_uniques' with {
+    fields: [
+        { name: 'Title' | t('app'), handle: 'title' },
+        { name: 'Reference' | t('wishlist'), handle: 'reference' },
+        { name: 'Owner' | t('wishlist'), handle: 'userId' },
+        { name: 'List ID' | t('wishlist'), handle: 'id' },
+    ],
+} %}

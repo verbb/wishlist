@@ -1,0 +1,74 @@
+{% set listTypeId = feed.elementGroup[feed.elementType] ?? null %}
+{% set listType = craft.wishlist.plugin.listTypes.getAllListTypes() | filter(listType => listType.id == listTypeId) | first %}
+{% set fieldLayout = listType ? listType.getItemFieldLayout() : null %}
+
+{% set fields = [{
+    template: 'wishlist/_integrations/feedme/fields/list',
+    name: 'List' | t('wishlist'),
+    handle: 'listId',
+    required: true,
+    instructions: 'The list to add the item to, found by its ID, reference or title, or as the owner’s list of this type.' | t('wishlist'),
+    default: {
+        type: 'text',
+    },
+}, {
+    template: 'wishlist/_integrations/feedme/fields/element',
+    name: 'Element' | t('wishlist'),
+    handle: 'elementId',
+    required: true,
+    instructions: 'The element saved to the list, such as an entry or product.' | t('wishlist'),
+    elementTypes: feed.getElement().getElementTypeOptions(),
+    default: {
+        type: 'text',
+    },
+}, {
+    name: 'Options' | t('wishlist'),
+    handle: 'options',
+    instructions: 'Extra item options, as a JSON object.' | t('wishlist'),
+    default: {
+        type: 'text',
+    },
+}, {
+    type: 'date',
+    name: 'Date Created' | t('app'),
+    handle: 'dateCreated',
+    instructions: 'Accepts Unix timestamp, or just about any English textual datetime description.' | t('feed-me'),
+    default: {
+        type: 'dateTime',
+    },
+}, {
+    name: 'Enabled' | t('app'),
+    handle: 'enabled',
+    instructions: 'Choose either a default status from the list or the imported field that will contain the status.' | t('feed-me'),
+    default: {
+        type: 'select',
+        options: [
+            { label: 'Don’t import' | t('wishlist'), value: '' },
+            { label: 'Enabled' | t('app'), value: '1' },
+            { label: 'Disabled' | t('app'), value: '0' },
+        ],
+    },
+}, {
+    name: 'Item ID' | t('wishlist'),
+    handle: 'id',
+    instructions: '<strong class="error">Warning: </strong>This should only be used for an existing item ID.' | t('wishlist'),
+    default: {
+        type: 'text',
+    },
+}] %}
+
+<h2>{{ 'Item Fields' | t('wishlist') }}</h2>
+
+{% include 'wishlist/_integrations/feedme/_attribute-table' %}
+
+{% include 'wishlist/_integrations/feedme/_layout-fields' with {
+    heading: 'Item Fields' | t('wishlist'),
+} %}
+
+{% include 'wishlist/_integrations/feedme/_uniques' with {
+    fields: [
+        { name: 'List' | t('wishlist'), handle: 'listId' },
+        { name: 'Element' | t('wishlist'), handle: 'elementId' },
+        { name: 'Item ID' | t('wishlist'), handle: 'id' },
+    ],
+} %}

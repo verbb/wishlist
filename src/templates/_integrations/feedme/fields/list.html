@@ -1,0 +1,32 @@
+{% import 'feed-me/_macros' as feedMeMacro %}
+{% import '_includes/forms' as forms %}
+
+{% extends 'feed-me/_includes/fields/_base' %}
+
+{% block extraSettings %}
+    <div class="element-match">
+        <span>{{ 'Data provided for this list is:' | t('wishlist') }}</span>
+
+        {{ forms.selectField({
+            name: 'options[match]',
+            value: hash_get(feed.fieldMapping, optionsPath ~ '.match') ?: 'id',
+            options: [
+                { value: 'id', label: 'List ID' | t('wishlist') },
+                { value: 'reference', label: 'Reference' | t('wishlist') },
+                { value: 'title', label: 'Title' | t('app') },
+                { value: 'ownerEmail', label: 'Owner Email' | t('wishlist') },
+                { value: 'ownerUsername', label: 'Owner Username' | t('wishlist') },
+                { value: 'ownerId', label: 'Owner ID' | t('wishlist') },
+            ],
+        }) }}
+    </div>
+
+    <div class="element-create">
+        {{ feedMeMacro.checkbox({
+            label: 'Create a list for owners who don’t have one' | t('wishlist'),
+            name: 'options[create]',
+            value: 1,
+            checked: hash_get(feed.fieldMapping, optionsPath ~ '.create') ?: '',
+        }) }}
+    </div>
+{% endblock %}
