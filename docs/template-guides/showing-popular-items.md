@@ -35,8 +35,10 @@ This example assumes a Courses section and lists its five most saved entries. Pu
     <ol>
         {% for course in courses %}
             <li>
+                {% set saves = mostSaved[course.id].saves %}
+
                 <a href="{{ course.url }}">{{ course.title }}</a>
-                ({{ mostSaved[course.id].saves }} saves)
+                ({{ saves }} {{ saves == 1 ? 'save' : 'saves' }})
             </li>
         {% endfor %}
     </ol>
