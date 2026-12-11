@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0 - 2026-12-11
 
 ### Added
 - Added [Feed Me](https://plugins.craftcms.com/feed-me) support for importing lists and items, including matching items to their list by reference or owner. See the [docs](https://verbb.io/craft-plugins/wishlist/docs/v3/integrations/feed-me). ([#165](https://github.com/verbb/wishlist/issues/165))
