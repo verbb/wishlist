@@ -98,6 +98,9 @@ class ListsController extends BaseController
 
     public function actionIndex(): Response
     {
+        $this->requireCpRequest();
+        $this->requirePermission('accessPlugin-wishlist');
+
         // Remove all inactive lists older than a certain date in config.
         Wishlist::$plugin->getLists()->purgeInactiveLists();
 

@@ -7,6 +7,9 @@
 - Added a Wishlist Saves count to the sidebar of element edit pages, showing how many lists the element is saved to. ([#172](https://github.com/verbb/wishlist/issues/172))
 - Added `craft.wishlist.mostSaved()` and `craft.wishlist.saveCount()` for showing popular items on the front end. See the [docs](https://verbb.io/craft-plugins/wishlist/docs/v3/template-guides/showing-popular-items). ([#172](https://github.com/verbb/wishlist/issues/172))
 
+### Fixed
+- Fixed a missing permission check on the Lists page.
+
 ## 3.1.0 - 2026-12-11
 
 ### Added
