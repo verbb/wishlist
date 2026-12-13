@@ -34,6 +34,7 @@
 - Fixed adding a disabled list to the cart, sharing it by email or duplicating it failing with a “No list exists” error.
 - Fixed new lists of a non-default list type taking the default list type’s name as their title.
 - Fixed an error when viewing lists in the control panel that contain items from a disabled or removed plugin, such as Commerce.
+- Fixed an SQL error when sorting items by `title`.
 
 ## 3.1.0 - 2026-12-11
 

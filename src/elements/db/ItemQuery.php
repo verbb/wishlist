@@ -113,6 +113,19 @@ class ItemQuery extends ElementQuery
     // Protected Methods
     // =========================================================================
 
+    protected function normalizeOrderBy($columns): array
+    {
+        $orderBy = [];
+
+        // Items have no titles of their own, and `title` is ambiguous between the joined site tables. Sort by the
+        // linked element's title instead, as the control panel's Title sort option does.
+        foreach (parent::normalizeOrderBy($columns) as $column => $direction) {
+            $orderBy[$column === 'title' ? 'elementTitle' : $column] = $direction;
+        }
+
+        return $orderBy;
+    }
+
     protected function beforePrepare(): bool
     {
         $this->joinElementTable('wishlist_items');
