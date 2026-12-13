@@ -45,6 +45,7 @@
 - Fixed the deprecated `craft.wishlist.item()` causing an error when passed a list type handle.
 - Fixed eager-loading `element` on items returning the linked element in the primary site, instead of the site it was added from.
 - Fixed the `purgeEmptyListsOnly` and `purgeEmptyGuestListsOnly` settings not purging lists whose items had all been removed.
+- Fixed a database error when creating a list with a list type that doesn’t exist.
 
 ## 3.1.0 - 2026-12-11
 

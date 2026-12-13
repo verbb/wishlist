@@ -1100,6 +1100,11 @@ class ListsController extends BaseController
 
         $typeId = (int)$this->request->getParam('typeId', $list->typeId);
 
+        // The database would otherwise be the first thing to notice an unknown list type
+        if (!Wishlist::$plugin->getListTypes()->getListTypeById($typeId)) {
+            throw new HttpException(404, Craft::t('wishlist', 'Unable to find the requested list type.'));
+        }
+
         if ($list->id && $typeId !== $list->typeId) {
             $this->_enforceListTypeChangePermission($list, $typeId);
         }
