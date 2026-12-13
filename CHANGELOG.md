@@ -10,6 +10,7 @@
 ### Fixed
 - Fixed a missing permission check on the Lists page.
 - Fixed an error on every request when using Craft 5.0.
+- Fixed list type permissions not being converted to UIDs when updating from Wishlist 2.0.4 or earlier.
 
 ## 3.1.0 - 2026-12-11
 
