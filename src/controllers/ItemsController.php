@@ -486,7 +486,10 @@ class ItemsController extends BaseController
         foreach ($postItems as $key => $postItem) {
             $itemId = $postItem['itemId'] ?? null;
             $fields = $postItem['fields'] ?? [];
-            $options = $postItem['options'] ?? [];
+
+            // Options are only replaced when the request sends them, so an update form that only posts fields keeps them.
+            // Posting an empty `options` value still clears them.
+            $options = $postItem['options'] ?? null;
 
             if (!$itemId) {
                 $errors[$key] = new ItemError('Item ID must be provided.');
@@ -507,7 +510,10 @@ class ItemsController extends BaseController
             $this->enforceListPermissions($item->getList());
 
             $item->setFieldValues($fields);
-            $item->setOptions($options);
+
+            if ($options !== null) {
+                $item->setOptions($options);
+            }
 
             if (!Wishlist::$plugin->getItems()->saveElement($item)) {
                 $errors[$key] = new ItemError('Unable to update item to list.', ['item' => $item]);
@@ -616,7 +622,7 @@ class ItemsController extends BaseController
             'listEnabled' => $this->request->getParam('listEnabled', true),
             'listFields' => $this->request->getParam('listFields', []),
             'fields' => $this->request->getParam('fields', []),
-            'options' => $this->request->getParam('options', []),
+            'options' => $this->request->getParam('options'),
         ], $urlPayload);
 
         // Merge any item attributes which would override the base values above
