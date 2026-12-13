@@ -30,6 +30,7 @@
 - Fixed disabled items disappearing from their list’s edit page and the user’s Wishlist tab in the control panel.
 - Fixed front-end forms that post to a Wishlist action URL showing a 404 page instead of returning to the page when the action fails.
 - Fixed GraphQL list and item types only including custom fields from one list type’s field layouts.
+- Fixed deleting a list from its edit page in the control panel failing for users who don’t own the list.
 
 ## 3.1.0 - 2026-12-11
 
