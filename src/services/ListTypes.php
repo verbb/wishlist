@@ -112,8 +112,26 @@ class ListTypes extends Component
             $listType->uid = Db::uidById('{{%wishlist_listtypes}}', $listType->id);
         }
 
+        // Only one list type can be the default. Find the current default now, as saving this one updates the database.
+        // Its project config is changed here rather than in the project config handler, so applying project config never
+        // needs to write to it.
+        $otherDefaultListTypes = [];
+
+        if ($listType->default) {
+            foreach ($this->getAllListTypes() as $otherListType) {
+                if ($otherListType->uid !== $listType->uid && $otherListType->default) {
+                    $otherDefaultListTypes[] = $otherListType;
+                }
+            }
+        }
+
+        $projectConfig = Craft::$app->getProjectConfig();
         $configPath = self::CONFIG_LISTTYPES_KEY . '.' . $listType->uid;
-        Craft::$app->getProjectConfig()->set($configPath, $listType->getConfig(), "Save the “{$listType->handle}” list type");
+        $projectConfig->set($configPath, $listType->getConfig(), "Save the “{$listType->handle}” list type");
+
+        foreach ($otherDefaultListTypes as $otherListType) {
+            $projectConfig->set(self::CONFIG_LISTTYPES_KEY . '.' . $otherListType->uid . '.default', false, "Set the “{$otherListType->handle}” list type to not be the default");
+        }
 
         if ($isNewListType) {
             $listType->id = Db::idByUid('{{%wishlist_listtypes}}', $listType->uid);
@@ -178,20 +196,16 @@ class ListTypes extends Component
 
             $listTypeRecord->save(false);
 
-            // If this was the default make all others not the default.
+            // If this was the default make all others not the default. Their project config is updated when the list
+            // type is saved, and this handler mustn't write project config, as that fails on read-only environments.
             if ($listTypeRecord->default) {
-                foreach ($this->getAllListTypes() as $otherListType) {
-                    if ($otherListType->uid !== $listTypeUid) {
-                        $otherListType->default = false;
-
-                        $this->saveListType($otherListType);
-                    }
-                }
+                Db::update('{{%wishlist_listtypes}}', ['default' => false], ['not', ['uid' => $listTypeUid]]);
             }
 
             $transaction->commit();
         } catch (Throwable $e) {
             $transaction->rollBack();
+
             throw $e;
         }
 
@@ -210,6 +224,7 @@ class ListTypes extends Component
     {
         $listType = $this->getListTypeById($id);
         Craft::$app->getProjectConfig()->remove(self::CONFIG_LISTTYPES_KEY . '.' . $listType->uid);
+
         return true;
     }
 
