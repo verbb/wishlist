@@ -2,6 +2,7 @@
 namespace verbb\wishlist\migrations;
 
 use verbb\wishlist\Wishlist;
+use verbb\wishlist\elements\Item as ItemElement;
 use verbb\wishlist\elements\ListElement;
 use verbb\wishlist\records\ListRecord;
 use verbb\wishlist\records\Item;
@@ -133,8 +134,10 @@ class MigrateShortlist extends Migration
                 $elementClass = Variant::class;
             }
 
-            if ($element && $elementClass) {
-                $this->update(Table::ELEMENTS, ['type' => $elementClass], ['id' => $shortlistItem['id']]);
+            // The item's own element becomes a Wishlist item, whatever it links to. `$elementClass` is the linked
+            // element's class, which only belongs on the item record.
+            if ($element) {
+                $this->update(Table::ELEMENTS, ['type' => ItemElement::class], ['id' => $shortlistItem['id']]);
             }
 
             // Create a new record to link to the element that's been converted
