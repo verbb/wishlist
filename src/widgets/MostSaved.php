@@ -53,7 +53,7 @@ class MostSaved extends Widget
     {
         $parts = [];
 
-        if ($this->elementType && class_exists($this->elementType)) {
+        if (WidgetHelper::isAvailableElementType($this->elementType)) {
             $parts[] = $this->elementType::pluralDisplayName();
         }
 
@@ -157,7 +157,7 @@ class MostSaved extends Widget
         $idsByType = [];
 
         foreach ($rows as $row) {
-            if (class_exists($row['elementType'])) {
+            if (WidgetHelper::isAvailableElementType($row['elementType'])) {
                 $idsByType[$row['elementType']][] = $row['elementId'];
             }
         }

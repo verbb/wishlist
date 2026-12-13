@@ -2,6 +2,7 @@
 namespace verbb\wishlist\services;
 
 use verbb\wishlist\Wishlist;
+use verbb\wishlist\helpers\WidgetHelper;
 
 use craft\base\Component;
 use craft\base\ElementInterface;
@@ -152,7 +153,7 @@ class Stats extends Component
             ->column();
 
         // Stored class names can outlive the plugin that registered them
-        return $this->_savedElementTypes = array_values(array_filter($elementTypes, fn(string $class) => class_exists($class)));
+        return $this->_savedElementTypes = array_values(array_filter($elementTypes, fn(string $class) => WidgetHelper::isAvailableElementType($class)));
     }
 
 

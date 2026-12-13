@@ -42,13 +42,22 @@ class WidgetHelper
     }
 
     /**
+     * Returns whether an element type can be used. A disabled plugin's classes can still autoload, so this checks the
+     * registered element types.
+     */
+    public static function isAvailableElementType(?string $elementType): bool
+    {
+        return $elementType && in_array($elementType, Craft::$app->getElements()->getAllElementTypes(), true);
+    }
+
+    /**
      * Returns the element types that have been saved to a list, plus the selected one so it stays selectable.
      */
     public static function getElementTypeOptions(?string $selected = null): array
     {
         $elementTypes = Wishlist::$plugin->getStats()->getSavedElementTypes();
 
-        if ($selected && class_exists($selected) && !in_array($selected, $elementTypes, true)) {
+        if (self::isAvailableElementType($selected) && !in_array($selected, $elementTypes, true)) {
             $elementTypes[] = $selected;
         }
 
