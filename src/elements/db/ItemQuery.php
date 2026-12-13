@@ -120,8 +120,9 @@ class ItemQuery extends ElementQuery
         $this->subQuery->innerJoin('{{%wishlist_lists}} wishlist_lists', '[[wishlist_items.listId]] = [[wishlist_lists.id]]');
         $this->subQuery->innerJoin('{{%elements}} lists_elements', '[[wishlist_items.listId]] = [[lists_elements.id]]');
 
-        // And join the element table for the linked element, in order to fetch non-deleted linked elements
-        $this->query->leftJoin('{{%elements}} element_item', '[[wishlist_items.elementId]] = [[element_item.id]]');
+        // And join the element table for the linked element, in order to fetch non-deleted linked elements. This
+        // belongs on the subquery, which applies `limit` and `offset`, so the filter runs before results are cut.
+        $this->subQuery->leftJoin('{{%elements}} element_item', '[[wishlist_items.elementId]] = [[element_item.id]]');
 
         // Join the element sites table (again) for the linked element
         $this->query->leftJoin('{{%elements_sites}} element_item_sites', '[[wishlist_items.elementId]] = [[element_item_sites.elementId]] AND [[wishlist_items.elementSiteId]] = [[element_item_sites.siteId]]');
@@ -185,7 +186,7 @@ class ItemQuery extends ElementQuery
         $this->_applyElementReadPermissions();
 
         if (!$this->trashedElement) {
-            $this->query->andWhere(['element_item.dateDeleted' => null]);
+            $this->subQuery->andWhere(['element_item.dateDeleted' => null]);
         }
 
         // Ensure that we respect the trashed param, in case the list has been deleted. We don't update the item's deleted

@@ -13,6 +13,7 @@
 - Fixed list type permissions not being converted to UIDs when updating from Wishlist 2.0.4 or earlier.
 - Fixed items added or edited in the control panel not storing their element type and site, which broke the list’s Items table and stopped the front end recognising those items. Items saved before this fix are corrected the next time they’re saved.
 - Fixed the `trashedElement` item query param causing a fatal error when called as a method.
+- Fixed item queries with a limit, offset or pagination returning too few items when an item’s linked element is in the trash.
 
 ## 3.1.0 - 2026-12-11
 
