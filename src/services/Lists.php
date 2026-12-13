@@ -190,10 +190,12 @@ class Lists extends Component
                 // Get element IDs for items first before foreign
                 $itemIds = [];
 
+                // Include items removed from the list (soft-deleted), which would otherwise keep their element rows
                 foreach ($listIds as $listId) {
                     $itemIds = array_merge($itemIds, Item::find()
                         ->listId($listId)
                         ->status(null)
+                        ->trashed(null)
                         ->ids());
                 }
 
@@ -477,12 +479,15 @@ class Lists extends Component
         /* @var Settings $settings */
         $settings = Wishlist::$plugin->getSettings();
 
-        // Use a SQL literal so Yii does not quote `1` as a column identifier.
+        // Use a SQL literal so Yii does not quote `1` as a column identifier. Items removed from a list are only
+        // soft-deleted and keep their row until garbage collection hard-deletes them, so skip trashed items.
         $validItemsQuery = (new Query())
             ->select(new Expression('1'))
             ->from(['items' => '{{%wishlist_items}}'])
+            ->innerJoin(['itemElements' => '{{%elements}}'], '[[itemElements.id]] = [[items.id]]')
             ->where('[[items.listId]] = [[lists.id]]')
-            ->andWhere(['not', ['items.elementId' => null]]);
+            ->andWhere(['not', ['items.elementId' => null]])
+            ->andWhere(['itemElements.dateDeleted' => null]);
 
         $configInterval = ConfigHelper::durationInSeconds($settings->purgeInactiveListsDuration);
         $edge = new DateTime();
