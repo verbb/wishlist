@@ -487,6 +487,7 @@ class Item extends Element
 
         // Permission checks need to use the item as it's now stored
         Wishlist::$plugin->getLists()->clearStoredLists();
+        Wishlist::$plugin->getLists()->clearSavedElements();
 
         parent::afterSave($isNew);
 
@@ -501,10 +502,18 @@ class Item extends Element
     public function afterDelete(): void
     {
         Wishlist::$plugin->getLists()->clearStoredLists();
+        Wishlist::$plugin->getLists()->clearSavedElements();
 
         parent::afterDelete();
 
         Wishlist::$plugin->getLists()->touchList($this->listId);
+    }
+
+    public function afterRestore(): void
+    {
+        Wishlist::$plugin->getLists()->clearSavedElements();
+
+        parent::afterRestore();
     }
 
 

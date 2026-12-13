@@ -473,6 +473,7 @@ class ListElement extends Element
 
         // Permission checks need to use the list as it's now stored
         Wishlist::$plugin->getLists()->clearStoredLists();
+        Wishlist::$plugin->getLists()->clearSavedElements();
 
         $elementsService = Craft::$app->getElements();
 
@@ -492,6 +493,7 @@ class ListElement extends Element
     public function afterDelete(): void
     {
         Wishlist::$plugin->getLists()->clearStoredLists();
+        Wishlist::$plugin->getLists()->clearSavedElements();
 
         parent::afterDelete();
     }
@@ -499,6 +501,7 @@ class ListElement extends Element
     public function afterRestore(): void
     {
         Wishlist::$plugin->getLists()->clearStoredLists();
+        Wishlist::$plugin->getLists()->clearSavedElements();
 
         parent::afterRestore();
     }

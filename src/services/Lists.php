@@ -36,6 +36,7 @@ class Lists extends Component
     private array $_storedLists = [];
     private array $_storedListIds = [];
     private array $_storedTypeIds = [];
+    private array $_savedElements = [];
 
 
     // Public Methods
@@ -168,18 +169,12 @@ class Lists extends Component
 
     public function getInUserLists(ElementInterface $element): bool
     {
-        // Get all lists for the current user (session).
-        $userListIds = $this->getListQueryForUser()->ids();
+        return isset($this->_getSavedElements()[$element->id . '-' . $element->siteId]);
+    }
 
-        if (!$userListIds) {
-            return false;
-        }
-
-        return Item::find()
-            ->elementId($element->id)
-            ->elementSiteId($element->siteId)
-            ->listId($userListIds)
-            ->exists();
+    public function clearSavedElements(): void
+    {
+        $this->_savedElements = [];
     }
 
     public function isListOwner(ListElement $list): bool
@@ -261,6 +256,7 @@ class Lists extends Component
             } while ($listIds);
 
             $this->clearStoredLists();
+            $this->clearSavedElements();
 
             return $listCount;
         }
@@ -275,6 +271,8 @@ class Lists extends Component
         ], ['id' => $listId]);
 
         Wishlist::$plugin->getPdf()->invalidateListCache($listId);
+
+        $this->clearSavedElements();
     }
 
     public function generateReferenceNumber(): string
@@ -409,6 +407,7 @@ class Lists extends Component
         }
 
         $this->clearStoredLists();
+        $this->clearSavedElements();
 
         return true;
     }
@@ -499,6 +498,36 @@ class Lists extends Component
         ]));
 
         Craft::$app->getResponse()->getRawCookies()->remove($cookie);
+    }
+
+    private function _getSavedElements(): array
+    {
+        $currentUser = Craft::$app->getUser()->getIdentity();
+        $key = $currentUser ? 'user:' . $currentUser->id : 'session:' . $this->getSessionId();
+
+        if (isset($this->_savedElements[$key])) {
+            return $this->_savedElements[$key];
+        }
+
+        $this->_savedElements[$key] = [];
+
+        // Get all lists for the current user (session).
+        $userListIds = $this->getListQueryForUser()->ids();
+
+        if ($userListIds) {
+            // Load every saved element at once, as templates check each element in a listing
+            $items = Item::find()
+                ->select(['wishlist_items.elementId', 'wishlist_items.elementSiteId'])
+                ->listId($userListIds)
+                ->asArray()
+                ->all();
+
+            foreach ($items as $item) {
+                $this->_savedElements[$key][$item['elementId'] . '-' . $item['elementSiteId']] = true;
+            }
+        }
+
+        return $this->_savedElements[$key];
     }
 
     private function _getListType(array &$params = []): ListType
