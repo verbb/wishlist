@@ -26,6 +26,7 @@
 - Fixed items migrated from Upvote or Shortlist not being recognised as being in a list.
 - Fixed deleting a list type or permanently deleting a list leaving its items behind in the database.
 - Fixed items migrated from Shortlist being deleted by garbage collection.
+- Fixed the Lists index not showing a New list button once any list exists.
 
 ## 3.1.0 - 2026-12-11
 

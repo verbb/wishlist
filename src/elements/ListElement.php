@@ -83,6 +83,7 @@ class ListElement extends Element
                 'key' => $key,
                 'label' => $listType->name,
                 'data' => [
+                    'id' => $listType->id,
                     'handle' => $listType->handle,
                     'editable' => $canEditLists,
                 ],

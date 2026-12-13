@@ -21,18 +21,21 @@ Craft.Wishlist.ListIndex = Craft.BaseElementIndex.extend({
 
         for (var i = 0; i < this.$sources.length; i++) {
             var $source = this.$sources.eq(i),
-                key = $source.data('key'),
-                match = key.match(/^listType:(\d+)$/);
+                key = $source.data('key');
 
-            if (match) {
+            // List type source keys use the list type's UID, so the ID comes from the source's data instead.
+            if (/^listType:/.test(key)) {
+                // Craft renders a true data value as a bare attribute and leaves out a false one.
+                var editable = $source.is('[data-editable]');
+
                 this.listTypes.push({
-                    id: parseInt(match[1]),
+                    id: parseInt($source.data('id')),
                     handle: $source.data('handle'),
                     name: $source.text(),
-                    editable: $source.data('editable')
+                    editable: editable
                 });
 
-                if (!this.canCreateLists && $source.data('editable')) {
+                if (!this.canCreateLists && editable) {
                     this.canCreateLists = true;
                 }
             }
