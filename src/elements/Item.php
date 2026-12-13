@@ -485,6 +485,9 @@ class Item extends Element
 
         $this->id = $record->id;
 
+        // Permission checks need to use the item as it's now stored
+        Wishlist::$plugin->getLists()->clearStoredLists();
+
         parent::afterSave($isNew);
 
         // Item changes keep the parent list active for guest-retention decisions.
@@ -497,6 +500,8 @@ class Item extends Element
 
     public function afterDelete(): void
     {
+        Wishlist::$plugin->getLists()->clearStoredLists();
+
         parent::afterDelete();
 
         Wishlist::$plugin->getLists()->touchList($this->listId);
@@ -538,17 +543,13 @@ class Item extends Element
         $listIds = [$this->listId];
 
         if ($this->id) {
-            $storedListId = (new Query())
-                ->select(['listId'])
-                ->from(['{{%wishlist_items}}'])
-                ->where(['id' => $this->id])
-                ->scalar();
+            $storedListId = Wishlist::$plugin->getLists()->getStoredListId($this->id);
 
             if (!$storedListId) {
                 return false;
             }
 
-            $listIds[] = (int)$storedListId;
+            $listIds[] = $storedListId;
         }
 
         foreach (array_unique($listIds) as $listId) {
@@ -556,7 +557,7 @@ class Item extends Element
                 return false;
             }
 
-            $list = ListElement::find()->id($listId)->status(null)->one();
+            $list = Wishlist::$plugin->getLists()->getStoredList($listId);
 
             if (!$list || !$list->{$method}($user)) {
                 return false;

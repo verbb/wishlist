@@ -471,6 +471,9 @@ class ListElement extends Element
 
         $this->id = $listRecord->id;
 
+        // Permission checks need to use the list as it's now stored
+        Wishlist::$plugin->getLists()->clearStoredLists();
+
         $elementsService = Craft::$app->getElements();
 
         // If duplicating a list, then duplicate the items. Drafts don't get copies, as those would be live items that
@@ -484,6 +487,20 @@ class ListElement extends Element
         parent::afterSave($isNew);
 
         Wishlist::$plugin->getPdf()->invalidateListCache($this->id);
+    }
+
+    public function afterDelete(): void
+    {
+        Wishlist::$plugin->getLists()->clearStoredLists();
+
+        parent::afterDelete();
+    }
+
+    public function afterRestore(): void
+    {
+        Wishlist::$plugin->getLists()->clearStoredLists();
+
+        parent::afterRestore();
     }
 
 
@@ -532,17 +549,13 @@ class ListElement extends Element
         $typeIds = [$this->typeId];
 
         if ($this->id) {
-            $storedTypeId = (new Query())
-                ->select(['typeId'])
-                ->from(['{{%wishlist_lists}}'])
-                ->where(['id' => $this->id])
-                ->scalar();
+            $storedTypeId = Wishlist::$plugin->getLists()->getStoredTypeId($this->id);
 
             if (!$storedTypeId) {
                 return false;
             }
 
-            $typeIds[] = (int)$storedTypeId;
+            $typeIds[] = $storedTypeId;
         }
 
         foreach (array_unique($typeIds) as $typeId) {

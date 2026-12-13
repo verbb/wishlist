@@ -33,6 +33,9 @@ class Lists extends Component
     // =========================================================================
 
     protected string $listName = 'wishlist_list';
+    private array $_storedLists = [];
+    private array $_storedListIds = [];
+    private array $_storedTypeIds = [];
 
 
     // Public Methods
@@ -41,6 +44,52 @@ class Lists extends Component
     public function getListById(int $id, ?int $siteId = null): ?ListElement
     {
         return Craft::$app->getElements()->getElementById($id, ListElement::class, $siteId);
+    }
+
+    /**
+     * Returns a list as it's currently stored, for checking permissions on its items. The list is only loaded once, as
+     * element indexes check several permissions for every item.
+     */
+    public function getStoredList(int $id): ?ListElement
+    {
+        if (!array_key_exists($id, $this->_storedLists)) {
+            $this->_storedLists[$id] = ListElement::find()->id($id)->status(null)->one();
+        }
+
+        return $this->_storedLists[$id];
+    }
+
+    /**
+     * Returns the ID of the list an item is currently stored in, for checking permissions. Like `getStoredList()`, it's
+     * only looked up once.
+     */
+    public function getStoredListId(int $itemId): int
+    {
+        return $this->_storedListIds[$itemId] ??= (int)(new Query())
+            ->select(['listId'])
+            ->from(['{{%wishlist_items}}'])
+            ->where(['id' => $itemId])
+            ->scalar();
+    }
+
+    /**
+     * Returns the ID of the list type a list is currently stored with, for checking permissions. Like
+     * `getStoredList()`, it's only looked up once.
+     */
+    public function getStoredTypeId(int $listId): int
+    {
+        return $this->_storedTypeIds[$listId] ??= (int)(new Query())
+            ->select(['typeId'])
+            ->from(['{{%wishlist_lists}}'])
+            ->where(['id' => $listId])
+            ->scalar();
+    }
+
+    public function clearStoredLists(): void
+    {
+        $this->_storedLists = [];
+        $this->_storedListIds = [];
+        $this->_storedTypeIds = [];
     }
 
     public function saveElement(ElementInterface $element, bool $runValidation = true, bool $propagate = true): bool
@@ -211,6 +260,8 @@ class Lists extends Component
                 $listCount = $listCount + count($listIds);
             } while ($listIds);
 
+            $this->clearStoredLists();
+
             return $listCount;
         }
 
@@ -356,6 +407,8 @@ class Lists extends Component
         } catch (Throwable $e) {
             Wishlist::error('{e} - {f}: {l}.', ['e' => $e->getMessage(), 'f' => $e->getFile(), 'l' => $e->getLine()]);
         }
+
+        $this->clearStoredLists();
 
         return true;
     }
