@@ -16,6 +16,7 @@
 - Fixed item queries with a limit, offset or pagination returning too few items when an item’s linked element is in the trash.
 - Fixed an unknown `listType` handle causing an error when adding, removing or toggling items, instead of returning an “Invalid list type” error.
 - Fixed updating an item’s fields from the front end clearing its options.
+- Fixed `item.getRemoveUrl()` failing to remove items that aren’t in the visitor’s default list.
 
 ## 3.1.0 - 2026-12-11
 

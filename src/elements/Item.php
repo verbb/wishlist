@@ -413,7 +413,9 @@ class Item extends Element
             return null;
         }
 
-        $params = array_merge(['itemId' => $this->id], $params);
+        // Include the item's list, otherwise the remove action looks in the visitor's default list and can't find items
+        // from other lists or list types. Passed params still take precedence.
+        $params = array_merge(['itemId' => $this->id, 'listId' => $this->listId], $params);
 
         return UrlHelper::removeUrl($element, $params);
     }
