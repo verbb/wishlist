@@ -19,15 +19,23 @@ class ListGenerator extends Generator implements GeneratorInterface, SingleGener
     public static function generateTypes(mixed $context = null): array
     {
         $type = static::generateType($context);
+
         return [$type->name => $type];
     }
 
     public static function generateType(mixed $context): mixed
     {
-        $context = $context ?: Craft::$app->getFields()->getLayoutByType(ListElement::class);
-
         $typeName = ListElement::gqlTypeNameByContext(null);
-        $contentFieldGqlTypes = self::getContentFields($context);
+
+        // Every list type has its own List Fields layout, but they all share this one type, so it holds the custom
+        // fields from each of them. Where layouts use the same handle, the first layout's field wins.
+        $layouts = $context ? [$context] : Craft::$app->getFields()->getLayoutsByType(ListElement::class);
+        $contentFieldGqlTypes = [];
+
+        foreach ($layouts as $layout) {
+            $contentFieldGqlTypes += self::getContentFields($layout);
+        }
+
         $listFields = Craft::$app->getGql()->prepareFieldDefinitions(array_merge(ListInterface::getFieldDefinitions(), $contentFieldGqlTypes), $typeName);
 
         return GqlEntityRegistry::getEntity($typeName) ?: GqlEntityRegistry::createEntity($typeName, new ListType([
