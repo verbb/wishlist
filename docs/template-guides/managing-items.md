@@ -248,7 +248,7 @@ You can also check to see if an item is already in the list, which is useful for
 {% endfor %}
 ```
 
-You can also check if an item is in a list that isn't the default one. For instance, checking if the item is in your `Favourites` list.
+You can also check if an item is in a list that isn't the default one. For instance, checking if the item is in your `Favourites` list. Without a `listType` or `listId`, the `craft.wishlist` URLs act on the visitor's default list, so this example uses the list's own `getAddItemUrl()` and `getRemoveItemUrl()` methods, which pass the Favourites list type for you.
 
 ```twig
 {# Get the Favourites list for the user #}
@@ -256,9 +256,9 @@ You can also check if an item is in a list that isn't the default one. For insta
 
 {% for entry in craft.entries.section('news').all() %}
     {% if list.getItem(entry) %}
-        <a href="{{ craft.wishlist.removeItemUrl(entry) }}">Remove from List</a>
+        <a href="{{ list.getRemoveItemUrl(entry) }}">Remove from List</a>
     {% else %}
-        <a href="{{ craft.wishlist.addItemUrl(entry) }}">Add to List</a>
+        <a href="{{ list.getAddItemUrl(entry) }}">Add to List</a>
     {% endif %}
 {% endfor %}
 ```
@@ -266,14 +266,16 @@ You can also check if an item is in a list that isn't the default one. For insta
 ## Managing All List Items
 You can also manage the list items in a provided list. The example below shows a "cart-like" experience, where you can manage the entire list of items in one go. Here, we can remove each item individually, but update all items in the list with a single button.
 
- ```twig
+```twig
+{% set list = craft.wishlist.getUserList() %}
+
 <form method="POST">
     <input type="hidden" name="action" value="wishlist/lists/update-items">
     {{ csrfInput() }}
 
     <input type="hidden" name="listId" value="{{ list.id }}">
 
-    {% for item in list.items.all() %}
+    {% for item in list.getItems() %}
         <input type="checkbox" name="items[{{ item.id }}][remove]" value="1"> Remove Item
 
         {# Optional: Pass content for custom fields #}
