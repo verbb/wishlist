@@ -4,7 +4,11 @@ Lists are simply that - a list of elements for a particular user. Any element on
 ![A Wishlist list and its items in the control panel](../../screenshots/wishlist-list.png)
 
 ## Persisting Lists
-Lists are stored against either the current user (if there is one), or in a cookie for the browser. For logged-in users, they'll be required to login to their account to view their wishlist content. For guests, so long as they haven't cleared their cookies — they should also have access to their wishlist content, even if closing their browser and opening again.
+All lists are saved in Craft. A logged-in user’s lists belong to their account, so they’ll need to log in to see them.
+
+A guest’s lists are linked to their browser by a cookie, and they can return to their lists for as long as the browser keeps that cookie. By default, it only lasts until they close their browser. To let guests come back later, set [`cookieExpiry`](docs:get-started/configuration#cookieexpiry) to how long the cookie should last.
+
+Wishlist also removes guest lists that haven’t been updated for a day, including any items in them. If you keep the cookie for longer than that, increase [`purgeInactiveGuestListsDuration`](docs:get-started/configuration#purgeinactiveguestlistsduration) to match.
 
 ## Sharing Lists
 A benefit of creating lists is being able to share them, be it a wishlist of items for a Commerce store, or even just to share bits of content a user has liked. It's easy to create and share lists and their contents publicly via a URL.
