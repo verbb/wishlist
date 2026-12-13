@@ -35,6 +35,7 @@ class ItemQuery extends ElementQuery
         switch ($name) {
             case 'options':
                 $this->optionsSignature($value);
+
                 break;
             default:
                 parent::__set($name, $value);
@@ -44,42 +45,49 @@ class ItemQuery extends ElementQuery
     public function elementId($value): static
     {
         $this->elementId = $value;
+
         return $this;
     }
 
     public function elementSiteId($value): static
     {
         $this->elementSiteId = $value;
+
         return $this;
     }
 
     public function elementClass($value): static
     {
         $this->elementClass = $value;
+
         return $this;
     }
 
     public function listId($value): static
     {
         $this->listId = $value;
+
         return $this;
     }
 
     public function listTypeId($value): static
     {
         $this->listTypeId = $value;
+
         return $this;
     }
 
     public function listTypeHandle($value): static
     {
         $this->listTypeHandle = $value;
+
         return $this;
     }
 
     public function options($value): static
     {
         $this->optionsSignature($value);
+
         return $this;
     }
 
@@ -90,12 +98,14 @@ class ItemQuery extends ElementQuery
         }
 
         $this->optionsSignature = $value;
+
         return $this;
     }
 
     public function trashedElement($value): static
     {
-        $this->trashedElement($value);
+        $this->trashedElement = (bool)$value;
+
         return $this;
     }
 
