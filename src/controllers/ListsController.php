@@ -435,7 +435,8 @@ class ListsController extends BaseController
 
         $listId = $this->request->getRequiredParam('listId');
 
-        $list = ListElement::findOne($listId);
+        // Include disabled lists, so `enforceEnabledList()` decides whether they can be used
+        $list = ListElement::find()->id($listId)->status(null)->one();
 
         if (!$list) {
             throw new Exception(Craft::t('wishlist', 'No list exists with the ID “{id}”.', ['id' => $listId]));
@@ -447,6 +448,11 @@ class ListsController extends BaseController
 
         $canModifyList = Wishlist::$plugin->getLists()->canModifyListContent($list);
         $reference = $this->request->getParam('reference');
+
+        // Only the list's owner or manager can use a disabled list. Shared-list visitors still only reach enabled lists.
+        if (!$canModifyList && !$list->enabled) {
+            throw new Exception(Craft::t('wishlist', 'No list exists with the ID “{id}”.', ['id' => $listId]));
+        }
 
         if (!$canModifyList && !Wishlist::$plugin->getLists()->hasMatchingReference($list, $reference)) {
             throw new HttpException(403, Craft::t('wishlist', 'A valid shared-list reference is required.'));
@@ -577,7 +583,9 @@ class ListsController extends BaseController
         $settings = Wishlist::$plugin->getSettings();
 
         $listId = $this->request->getRequiredParam('listId');
-        $list = ListElement::findOne($listId);
+
+        // Include disabled lists, so `enforceEnabledList()` decides whether they can be shared
+        $list = ListElement::find()->id($listId)->status(null)->one();
 
         if (!$list) {
             $message = Craft::t('wishlist', 'No list exists with the ID “{id}”.', ['id' => $listId]);
@@ -705,7 +713,8 @@ class ListsController extends BaseController
         }
 
         if ($listId) {
-            $list = ListElement::find()->id($listId)->one();
+            // Include disabled lists, so `enforceEnabledList()` decides whether they can be duplicated
+            $list = ListElement::find()->id($listId)->status(null)->one();
         }
 
         if ($reference) {
