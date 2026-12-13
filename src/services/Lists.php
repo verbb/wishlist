@@ -317,18 +317,21 @@ class Lists extends Component
                                     AND [[wishlist_items.optionsSignature]] = [[temp.optionsSignature]]
                                     JOIN {{%elements}} [[elements]] ON [[elements.id]] = [[wishlist_items.id]]
                                     WHERE [[elements.dateDeleted]] IS NULL 
-                                    ORDER BY [[wishlist_items.dateUpdated]] DESC
+                                    ORDER BY CASE WHEN [[wishlist_items.elementSiteId]] IS NULL THEN 1 ELSE 0 END, [[wishlist_items.dateUpdated]] DESC
                                     ", [':list_id' => $oldestList->id])->queryAll();
 
-                                // Save the first occurrence (newest updated) for each item
+                                // Save the first occurrence (newest updated) for each item and site. Older items can be missing a site,
+                                // so they're sorted last and only kept when the list has no other copy of the element.
                                 $processedItems = [];
 
                                 foreach ($duplicateItems as $duplicateItem) {
                                     $key = implode('_', [$duplicateItem['listId'], $duplicateItem['elementId'], $duplicateItem['optionsSignature']]);
 
+                                    $siteId = $duplicateItem['elementSiteId'];
+
                                     // If first occurrence, save and delete all instances
-                                    if (!isset($processedItems[$key])) {
-                                        $processedItems[$key] = $duplicateItem;
+                                    if ($siteId ? !isset($processedItems[$key][$siteId]) : !isset($processedItems[$key])) {
+                                        $processedItems[$key][$siteId ?? 0] = $duplicateItem;
 
                                         continue;
                                     }
