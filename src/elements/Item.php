@@ -160,6 +160,11 @@ class Item extends Element
                 return null;
             }
 
+            // Skip eager-loading when the element type is no longer available, such as when its plugin was removed
+            if (!self::_isAvailableElementType($firstElement->elementClass)) {
+                return null;
+            }
+
             return [
                 'elementType' => $firstElement->elementClass,
                 'map' => $map,
@@ -167,6 +172,12 @@ class Item extends Element
         }
 
         return parent::eagerLoadingMap($sourceElements, $handle);
+    }
+
+    private static function _isAvailableElementType(?string $elementClass): bool
+    {
+        // A disabled plugin's classes can still autoload, so check the registered element types rather than `class_exists()`
+        return $elementClass && in_array($elementClass, Craft::$app->getElements()->getAllElementTypes(), true);
     }
 
 
@@ -284,7 +295,12 @@ class Item extends Element
 
     public function getElementDisplay(): ?string
     {
-        return $this->elementClass ? $this->elementClass::displayName() : null;
+        // The element type's plugin may have been disabled or removed since the item was saved
+        if (!self::_isAvailableElementType($this->elementClass)) {
+            return null;
+        }
+
+        return $this->elementClass::displayName();
     }
 
     public function getFieldLayout(): ?FieldLayout
