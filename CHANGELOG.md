@@ -18,6 +18,7 @@
 - Fixed updating an item’s fields from the front end clearing its options.
 - Fixed `item.getRemoveUrl()` failing to remove items that aren’t in the visitor’s default list.
 - Fixed clearing a list leaving behind items whose linked element was in the trash, which reappeared when the element was restored.
+- Fixed `craft.wishlist.getUserList()` not finding the current visitor’s list by `id` when it isn’t of the default list type, and returning an unsaved list with the requested ID when no list matched.
 
 ## 3.1.0 - 2026-12-11
 

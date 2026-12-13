@@ -52,17 +52,31 @@ class Lists extends Component
 
     public function getUserList(array $params = []): ListElement
     {
+        $hasListType = isset($params['listType']);
+
         // Ensure that the params are populated with the correct list type
-        $params['type'] = $this->_getListType($params);
+        $listType = $this->_getListType($params);
+
+        // A list requested by its ID can be any of the visitor's lists, so only limit the query to a list type when
+        // no ID is given, or when a list type was asked for as well.
+        $queryParams = $params;
+
+        if (empty($params['id']) || $hasListType) {
+            $queryParams['type'] = $listType;
+        }
 
         // Returns the current users list (logged-in or guest).
-        $query = $this->getListQueryForUser($params);
+        $query = $this->getListQueryForUser($queryParams);
 
         if ($list = $query->one()) {
             return $list;
         }
 
-        // Otherwise, create a new list (unsaved) so we can action things with.
+        // Otherwise, create a new list (unsaved) so we can action things with. It mustn't carry a requested ID, as
+        // that would make it look like the stored list with that ID.
+        unset($params['id']);
+        $params['type'] = $listType;
+
         return $this->createList($params);
     }
 
