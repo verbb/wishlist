@@ -93,12 +93,15 @@ class WishlistVariable
             'listId' => $listId,
         ]);
 
-        if ($listTypeHandle && $listType = Wishlist::$plugin->getListTypes()->getListTypeByHandle($listTypeHandle)) {
-            $params['typeId'] = $listType->id;
-        }
+        $listType = $listTypeHandle ? Wishlist::$plugin->getListTypes()->getListTypeByHandle($listTypeHandle) : null;
 
         $query = Item::find();
         Craft::configure($query, $params);
+
+        // Filter by list type on the query only. `$params` also configures a new item below, which has no list type property.
+        if ($listType) {
+            $query->listTypeId($listType->id);
+        }
 
         if ($item = $query->one()) {
             return $item;
@@ -109,7 +112,7 @@ class WishlistVariable
         }
 
         if (!isset($list)) {
-            $list = Wishlist::$plugin->getLists()->getUserList();
+            $list = Wishlist::$plugin->getLists()->getUserList($listType ? ['listType' => $listType->handle] : []);
         }
 
         $element = Craft::$app->getElements()->getElementById($elementId, null, $elementSiteId);

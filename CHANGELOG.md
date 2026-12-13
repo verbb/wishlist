@@ -35,6 +35,7 @@
 - Fixed new lists of a non-default list type taking the default list type’s name as their title.
 - Fixed an error when viewing lists in the control panel that contain items from a disabled or removed plugin, such as Commerce.
 - Fixed an SQL error when sorting items by `title`.
+- Fixed the deprecated `craft.wishlist.item()` causing an error when passed a list type handle.
 
 ## 3.1.0 - 2026-12-11
 
