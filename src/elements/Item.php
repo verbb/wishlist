@@ -4,6 +4,7 @@ namespace verbb\wishlist\elements;
 use verbb\wishlist\Wishlist;
 use verbb\wishlist\helpers\UrlHelper;
 use verbb\wishlist\elements\db\ItemQuery;
+use verbb\wishlist\models\ListType;
 use verbb\wishlist\records\Item as ItemRecord;
 
 use Craft;
@@ -198,6 +199,8 @@ class Item extends Element
     private ?ElementInterface $_element = null;
     private ?string $_elementTitle = null;
     private ?ListElement $_list = null;
+    private ?int $_listTypeId = null;
+    private ?int $_queriedListId = null;
     private ?FieldLayout $_fieldLayout = null;
     private array $_listItemIds = [];
     private array $_options = [];
@@ -216,6 +219,9 @@ class Item extends Element
         if ($this->elementClass === 'craft\elements\MatrixBlock') {
             $this->elementClass = 'craft\elements\Entry';
         }
+
+        // The list type from an item query only applies while the item is in the list it was queried from
+        $this->_queriedListId = $this->listId;
     }
 
     public function canView(User $user): bool
@@ -298,6 +304,11 @@ class Item extends Element
         return $this->_list = $list;
     }
 
+    public function setListTypeId(?int $value): void
+    {
+        $this->_listTypeId = $value;
+    }
+
     public function getElementDisplay(): ?string
     {
         // The element type's plugin may have been disabled or removed since the item was saved
@@ -314,8 +325,8 @@ class Item extends Element
             return $this->_fieldLayout;
         }
 
-        if ($list = $this->getList()) {
-            return $this->_fieldLayout = $list->getType()->getItemFieldLayout();
+        if ($listType = $this->_getListType()) {
+            return $this->_fieldLayout = $listType->getItemFieldLayout();
         }
 
         return $this->_fieldLayout = parent::getFieldLayout();
@@ -497,7 +508,7 @@ class Item extends Element
 
     protected function cpEditUrl(): ?string
     {
-        return UrlHelper::cpUrl('wishlist/lists/' . $this->getList()->getType()->handle . '/' . $this->listId . '/items/' . $this->id);
+        return UrlHelper::cpUrl('wishlist/lists/' . $this->_getListType()->handle . '/' . $this->listId . '/items/' . $this->id);
     }
 
     protected function attributeHtml(string $attribute): string
@@ -508,6 +519,18 @@ class Item extends Element
         }
 
         return parent::attributeHtml($attribute);
+    }
+
+    private function _getListType(): ?ListType
+    {
+        // Use the list type from the item query where possible, as loading the list costs a query for every item
+        if ($this->_list === null && $this->_listTypeId && $this->listId === $this->_queriedListId) {
+            if ($listType = Wishlist::$plugin->getListTypes()->getListTypeById($this->_listTypeId)) {
+                return $listType;
+            }
+        }
+
+        return $this->getList()?->getType();
     }
 
     private function _canManage(User $user, string $method): bool

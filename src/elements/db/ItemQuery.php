@@ -140,6 +140,9 @@ class ItemQuery extends ElementQuery
         // Join the element sites table (again) for the linked element
         $this->query->leftJoin('{{%elements_sites}} element_item_sites', '[[wishlist_items.elementId]] = [[element_item_sites.elementId]] AND [[wishlist_items.elementSiteId]] = [[element_item_sites.siteId]]');
 
+        // Join the list, so each item knows its list type without loading its list
+        $this->query->leftJoin('{{%wishlist_lists}} item_lists', '[[wishlist_items.listId]] = [[item_lists.id]]');
+
         $this->query->select([
             'wishlist_items.id',
             'wishlist_items.elementId',
@@ -149,6 +152,7 @@ class ItemQuery extends ElementQuery
             'wishlist_items.options',
             'wishlist_items.optionsSignature',
             'wishlist_items.dateCreated',
+            'item_lists.typeId AS listTypeId',
 
             // Join the element's title onto the same query
             'element_item_sites.title AS elementTitle',

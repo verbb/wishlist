@@ -9,6 +9,7 @@
 
 ### Changed
 - Improved the performance of checking elements against an empty list.
+- Improved the performance of pages that list many wishlist items.
 
 ### Fixed
 - Fixed a missing permission check on the Lists page.
