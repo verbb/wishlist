@@ -66,7 +66,7 @@ class Wishlist extends Plugin
 
     public bool $hasCpSection = true;
     public bool $hasCpSettings = true;
-    public string $schemaVersion = '1.1.4';
+    public string $schemaVersion = '1.1.5';
     public string $minVersionRequired = '1.4.11';
 
 

@@ -35,6 +35,7 @@ class ListQuery extends ElementQuery
         switch ($name) {
             case 'type':
                 $this->type($value);
+
                 break;
             default:
                 parent::__set($name, $value);
@@ -183,7 +184,8 @@ class ListQuery extends ElementQuery
         $columnExpression = new Expression('BINARY ' . Craft::$app->getDb()->quoteColumnName($column));
 
         foreach ($values as $exactValue) {
-            $condition[] = ['=', $columnExpression, $exactValue];
+            // `BINARY` can't use an index, so include the plain comparison for MySQL to find the possible matches with
+            $condition[] = ['and', ['=', $column, $exactValue], ['=', $columnExpression, $exactValue]];
         }
 
         $this->subQuery->andWhere($condition);

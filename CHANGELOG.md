@@ -11,6 +11,7 @@
 - Improved the performance of checking elements against an empty list.
 - Improved the performance of pages that list many wishlist items.
 - Improved the performance of list and item tables in the control panel.
+- Improved the performance of finding a visitor’s lists on sites with many lists.
 
 ### Fixed
 - Fixed a missing permission check on the Lists page.
