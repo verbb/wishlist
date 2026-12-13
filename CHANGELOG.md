@@ -24,6 +24,7 @@
 - Fixed logging in with `mergeLastListOnLogin` enabled removing list items saved for the same element on another site.
 - Fixed an error when applying project config that changes the default list type on environments where admin changes aren’t allowed.
 - Fixed items migrated from Upvote or Shortlist not being recognised as being in a list.
+- Fixed deleting a list type or permanently deleting a list leaving its items behind in the database.
 
 ## 3.1.0 - 2026-12-11
 

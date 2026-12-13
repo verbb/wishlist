@@ -276,6 +276,12 @@ class Wishlist extends Plugin
         Event::on(Gc::class, Gc::EVENT_RUN, function() {
             // Delete lists that meet the purge settings
             Wishlist::$plugin->getLists()->purgeInactiveLists();
+
+            // Hard-deleting a list (or deleting its list type) cascades away the list and item records, but not their
+            // element rows. Clean those up after the purge, so lists it just removed are included.
+            $gc = Craft::$app->getGc();
+            $gc->deletePartialElements(ListElement::class, '{{%wishlist_lists}}', 'id');
+            $gc->deletePartialElements(Item::class, '{{%wishlist_items}}', 'id');
         });
     }
 
