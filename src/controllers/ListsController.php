@@ -1093,7 +1093,9 @@ class ListsController extends BaseController
                 $this->enforceEnabledList($list);
             }
         } else {
-            $list = Wishlist::$plugin->getLists()->createList();
+            // Create the list for the posted type, so it takes that type's name as its default title
+            $postedType = Wishlist::$plugin->getListTypes()->getListTypeById((int)$this->request->getParam('typeId'));
+            $list = Wishlist::$plugin->getLists()->createList($postedType ? ['type' => $postedType] : []);
         }
 
         $typeId = (int)$this->request->getParam('typeId', $list->typeId);

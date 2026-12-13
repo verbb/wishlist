@@ -32,6 +32,7 @@
 - Fixed GraphQL list and item types only including custom fields from one list type’s field layouts.
 - Fixed deleting a list from its edit page in the control panel failing for users who don’t own the list.
 - Fixed adding a disabled list to the cart, sharing it by email or duplicating it failing with a “No list exists” error.
+- Fixed new lists of a non-default list type taking the default list type’s name as their title.
 
 ## 3.1.0 - 2026-12-11
 
