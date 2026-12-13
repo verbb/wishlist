@@ -125,6 +125,7 @@ class BaseController extends Controller
     {
         if (!$list->getType()) {
             Craft::error('Attempting to access a list that doesn’t have a type', __METHOD__);
+
             throw new HttpException(404);
         }
 
@@ -210,6 +211,13 @@ class BaseController extends Controller
         }
 
         $this->setFailFlash($error);
+
+        // A form that posts to the action URL itself, such as `getAddItemUrl()`, has no page for Craft to
+        // render the error on, so it would fall through to a 404. Send it back to the referring page instead,
+        // as for GET requests. Forms that post to their own page still get the route params.
+        if ($this->request->getIsPost() && $this->request->getSegment(1) === Craft::$app->getConfig()->getGeneral()->actionTrigger) {
+            return $this->redirect($this->request->referrer);
+        }
 
         if ($this->request->getIsPost()) {
             if ($params) {

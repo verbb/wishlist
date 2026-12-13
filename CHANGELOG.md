@@ -28,6 +28,7 @@
 - Fixed items migrated from Shortlist being deleted by garbage collection.
 - Fixed the Lists index not showing a New list button once any list exists.
 - Fixed disabled items disappearing from their list’s edit page and the user’s Wishlist tab in the control panel.
+- Fixed front-end forms that post to a Wishlist action URL showing a 404 page instead of returning to the page when the action fails.
 
 ## 3.1.0 - 2026-12-11
 
