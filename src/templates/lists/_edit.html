@@ -68,11 +68,8 @@
 
         {# The list is saved first, so a new list's ID comes from the saved list. #}
         {% set addItemRedirect = 'wishlist/lists/' ~ list.type.handle ~ '/{id}/items/new' %}
-        {% set itemIds = [] %}
-
-        {% for item in list.getItems() %}
-            {% set itemIds = itemIds | merge([item.id]) %}
-        {% endfor %}
+        {# Include disabled items, which `list.getItems()` leaves out, so they can still be edited or re-enabled. #}
+        {% set itemIds = list.id ? craft.wishlist.items().listId(list.canonicalId).status(null).ids() : [] %}
 
         {% if list.id and itemIds %}
             <div id="elementindex-items" class="elementindex">

@@ -7,7 +7,8 @@
         {% for list in lists %}
             <h3>{{ list.name }}</h3>
 
-            {% set items = list.getItems() %}
+            {# Include disabled items, which `list.getItems()` leaves out, and show each item's status. #}
+            {% set items = craft.wishlist.items().listId(list.id).status(null).all() %}
 
             {% if items %}
                 <div class="tableview">
@@ -23,6 +24,7 @@
                             {% for item in items %}
                                 <tr>
                                     <td>
+                                        <span class="status {{ item.status }}" role="img" aria-label="{{ item.status | capitalize | t('app') }}"></span>
                                         <a href="{{ item.getCpEditUrl() }}" class="cell-bold">{{ item.title }}</a>
                                     </td>
 

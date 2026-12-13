@@ -27,6 +27,7 @@
 - Fixed deleting a list type or permanently deleting a list leaving its items behind in the database.
 - Fixed items migrated from Shortlist being deleted by garbage collection.
 - Fixed the Lists index not showing a New list button once any list exists.
+- Fixed disabled items disappearing from their list’s edit page and the user’s Wishlist tab in the control panel.
 
 ## 3.1.0 - 2026-12-11
 
