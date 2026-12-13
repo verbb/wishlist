@@ -23,6 +23,7 @@
 - Fixed editing a list in the control panel slideout changing its share reference and leaving copies of its items behind.
 - Fixed logging in with `mergeLastListOnLogin` enabled removing list items saved for the same element on another site.
 - Fixed an error when applying project config that changes the default list type on environments where admin changes aren’t allowed.
+- Fixed items migrated from Upvote or Shortlist not being recognised as being in a list.
 
 ## 3.1.0 - 2026-12-11
 

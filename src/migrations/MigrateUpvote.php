@@ -71,6 +71,7 @@ class MigrateUpvote extends Migration
             $item = new Item();
             $item->listId = $list->id;
             $item->elementId = $elementId;
+            $item->elementSiteId = $element->siteId;
             $item->elementClass = $element::class;
             $item->options = Json::encode([]);
             $item->optionsSignature = md5(Json::encode([]));

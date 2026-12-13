@@ -147,6 +147,16 @@ class MigrateShortlist extends Migration
             $item->id = $shortlistItem['id'];
             $item->listId = $shortlistItem['listId'];
             $item->elementId = $shortlistItem['elementId'];
+
+            // Read the site from the table, because loading the element fails when its plugin is disabled
+            $item->elementSiteId = (new Query())
+                ->select(['elements_sites.siteId'])
+                ->from(['elements_sites' => Table::ELEMENTS_SITES])
+                ->innerJoin(['sites' => Table::SITES], '[[sites.id]] = [[elements_sites.siteId]]')
+                ->where(['elements_sites.elementId' => $shortlistItem['elementId'], 'sites.dateDeleted' => null])
+                ->orderBy(['sites.primary' => SORT_DESC, 'sites.sortOrder' => SORT_ASC])
+                ->scalar() ?: null;
+
             $item->elementClass = $elementClass;
             $item->options = Json::encode([]);
             $item->optionsSignature = md5(Json::encode([]));
