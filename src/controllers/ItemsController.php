@@ -692,6 +692,13 @@ class ItemsController extends BaseController
                 $this->enforceEnabledList($list);
                 $this->enforceListPermissions($list);
             } else {
+                // Report an unknown list type handle like an unknown list ID, rather than letting the list service throw
+                if ($listType && !Wishlist::$plugin->getListTypes()->getListTypeByHandle($listType)) {
+                    $lists[] = new ItemError('Invalid list type "' . $listType . '".');
+
+                    continue;
+                }
+
                 // Ensure that we resolve the list type correctly
                 $listParams = array_filter(['listType' => $listType]);
 

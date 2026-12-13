@@ -18,6 +18,8 @@ use craft\helpers\ConfigHelper;
 use craft\helpers\DateTimeHelper;
 use craft\helpers\Db;
 
+use yii\base\InvalidArgumentException;
+use yii\base\InvalidConfigException;
 use yii\db\Expression;
 use yii\web\Cookie;
 use yii\web\UserEvent;
@@ -432,12 +434,25 @@ class Lists extends Component
         // Normalize from templates, where `listType` is more user-friendly and unambiguous to `type``.
         $typeHandle = ArrayHelper::remove($params, 'listType');
 
-        // Ensure that we resolve the list type correctly
+        // Ensure that we resolve the list type correctly. Both lookups can return null, so fail with a clear message
+        // instead of a return type error from this method.
         if ($typeHandle) {
-            return WishList::$plugin->getListTypes()->getListTypeByHandle($typeHandle);
+            $listType = Wishlist::$plugin->getListTypes()->getListTypeByHandle($typeHandle);
+
+            if (!$listType) {
+                throw new InvalidArgumentException('Invalid list type handle “' . $typeHandle . '”.');
+            }
+
+            return $listType;
         }
 
-        return Wishlist::$plugin->getListTypes()->getDefaultListType();
+        $listType = Wishlist::$plugin->getListTypes()->getDefaultListType();
+
+        if (!$listType) {
+            throw new InvalidConfigException('No default list type is set.');
+        }
+
+        return $listType;
     }
 
     private function _getListsIdsToPurge($limit = null): array
