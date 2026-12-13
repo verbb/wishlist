@@ -11,6 +11,7 @@ use verbb\wishlist\models\Settings;
 
 use Craft;
 use craft\elements\User;
+use craft\errors\InvalidElementException;
 use craft\helpers\ArrayHelper;
 use craft\helpers\Assets;
 use craft\helpers\Json;
@@ -210,7 +211,13 @@ class ListsController extends BaseController
 
         $this->enforceListPermissions($list);
 
-        if (!Wishlist::$plugin->getLists()->saveElement($list)) {
+        if ($list->id && $this->request->getBodyParam('saveAsNew')) {
+            $savedList = $this->_duplicateListWithChanges($list);
+        } else {
+            $savedList = Wishlist::$plugin->getLists()->saveElement($list) ? $list : null;
+        }
+
+        if (!$savedList) {
             if ($this->request->getAcceptsJson()) {
                 return $this->asJson([
                     'success' => false,
@@ -231,17 +238,17 @@ class ListsController extends BaseController
         if ($this->request->getAcceptsJson()) {
             return $this->asJson([
                 'success' => true,
-                'id' => $list->id,
-                'title' => $list->title,
-                'status' => $list->getStatus(),
-                'url' => $list->getUrl(),
-                'cpEditUrl' => $list->getCpEditUrl(),
+                'id' => $savedList->id,
+                'title' => $savedList->title,
+                'status' => $savedList->getStatus(),
+                'url' => $savedList->getUrl(),
+                'cpEditUrl' => $savedList->getCpEditUrl(),
             ]);
         }
 
         Craft::$app->getSession()->setNotice(Craft::t('app', 'List saved.'));
 
-        return $this->redirectToPostedUrl($list);
+        return $this->redirectToPostedUrl($savedList);
     }
 
 
@@ -1124,6 +1131,30 @@ class ListsController extends BaseController
         $list->setFieldValuesFromRequest('fields');
 
         return $list;
+    }
+
+    private function _duplicateListWithChanges(ListElement $list): ?ListElement
+    {
+        $elementsService = Craft::$app->getElements();
+
+        if (!$elementsService->canDuplicate($list)) {
+            throw new HttpException(403);
+        }
+
+        // Duplicating doesn't check custom fields, so validate the list the same way as saving it
+        if (!$list->validate()) {
+            return null;
+        }
+
+        try {
+            // Duplicating copies the items as well, and uses the list as it was posted
+            return $elementsService->duplicateElement($list);
+        } catch (InvalidElementException $e) {
+            // Keep the errors on the original list, so its edit page is shown again with the changes
+            $list->addErrors($e->element->getErrors());
+
+            return null;
+        }
     }
 
     private function _enforceListTypeChangePermission(ListElement $list, int $typeId): void
