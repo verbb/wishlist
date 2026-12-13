@@ -480,7 +480,8 @@ class Item extends Element
     protected function attributeHtml(string $attribute): string
     {
         if ($attribute == 'elementClass') {
-            return $this->getElementDisplay();
+            // Items saved without an element class (such as control panel items from earlier versions) show an empty cell.
+            return $this->getElementDisplay() ?? '';
         }
 
         return parent::attributeHtml($attribute);

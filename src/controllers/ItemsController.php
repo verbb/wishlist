@@ -120,6 +120,20 @@ class ItemsController extends BaseController
         $elementType = $this->request->getParam('elementType');
         $item->elementId = $this->request->getParam('elementId')[$elementType][0] ?? null;
 
+        // Store the chosen element's class and site like front-end items do, so the item can resolve its element and
+        // front-end "in list" checks match it. Prefer the item's current element site, then any site the element is on.
+        if ($item->elementId) {
+            $elementsService = Craft::$app->getElements();
+            $siteId = $item->elementSiteId ?? Craft::$app->getSites()->getCurrentSite()->id;
+            $element = $elementsService->getElementById($item->elementId, null, $siteId) ?? $elementsService->getElementById($item->elementId, null, '*');
+
+            if ($element) {
+                $item->elementSiteId = $element->siteId;
+                $item->elementClass = $element::class;
+                $item->setElement($element);
+            }
+        }
+
         if (!Wishlist::$plugin->getItems()->saveElement($item)) {
             if ($this->request->getAcceptsJson()) {
                 return $this->asJson([
