@@ -17,6 +17,7 @@
 - Fixed an unknown `listType` handle causing an error when adding, removing or toggling items, instead of returning an “Invalid list type” error.
 - Fixed updating an item’s fields from the front end clearing its options.
 - Fixed `item.getRemoveUrl()` failing to remove items that aren’t in the visitor’s default list.
+- Fixed clearing a list leaving behind items whose linked element was in the trash, which reappeared when the element was restored.
 
 ## 3.1.0 - 2026-12-11
 

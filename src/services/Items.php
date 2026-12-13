@@ -40,13 +40,17 @@ class Items extends Component
 
     public function deleteItemsForList(int $listId, ?int $siteId = null): bool
     {
-        $items = Item::find()
+        $query = Item::find()
             ->listId($listId)
-            ->status(null)
-            ->ids();
+            ->status(null);
 
-        foreach ($items as $itemId) {
-            Craft::$app->getElements()->deleteElementById($itemId);
+        // Include items whose linked element is in the trash. They're hidden from the list until the element is
+        // restored, so leaving them behind would bring them back into a cleared list. Delete the loaded elements
+        // directly, as a lookup by ID would apply the same trashed-element filter again.
+        $query->trashedElement = true;
+
+        foreach ($query->all() as $item) {
+            Craft::$app->getElements()->deleteElement($item);
         }
 
         return true;
