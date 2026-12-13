@@ -314,7 +314,8 @@ class ListElement extends Element
         }
 
         if ($this->id) {
-            return $this->_items = Item::find()->listId($this->id)->all();
+            // Drafts don't have their own items, so use the items of the list the draft belongs to
+            return $this->_items = Item::find()->listId($this->getCanonicalId())->all();
         }
 
         return [];
@@ -338,7 +339,7 @@ class ListElement extends Element
             // TODO: change `$params` from a query param to filtering a Collection. This drastically effects performance
             // doing an element query on a list in a loop for example.
             $query = Item::find()
-                ->listId($this->id)
+                ->listId($this->getCanonicalId())
                 ->elementId($element->id)
                 ->elementSiteId($element->siteId);
 
@@ -433,7 +434,9 @@ class ListElement extends Element
 
     public function beforeSave(bool $isNew): bool
     {
-        if ($this->duplicateOf && $isNew) {
+        // Drafts are created by duplicating the list, but they must keep the list's reference so applying one
+        // doesn't break existing share links. Only a real "Save as a new list" gets new values.
+        if ($this->duplicateOf && $isNew && !$this->getIsDerivative()) {
             // Ensure when duplicating to reset some values
             $this->reference = Wishlist::$plugin->getLists()->generateReferenceNumber();
             $this->lastIp = null;
@@ -468,8 +471,9 @@ class ListElement extends Element
 
         $elementsService = Craft::$app->getElements();
 
-        // If duplicating a list, then duplicate the items
-        if ($this->duplicateOf && $isNew) {
+        // If duplicating a list, then duplicate the items. Drafts don't get copies, as those would be live items that
+        // show up in item queries.
+        if ($this->duplicateOf && $isNew && !$this->getIsDerivative()) {
             foreach ($this->duplicateOf->getItems() as $item) {
                 $elementsService->duplicateElement($item, ['listId' => $this->id]);
             }
@@ -515,7 +519,7 @@ class ListElement extends Element
     protected function cpEditUrl(): ?string
     {
         if ($listType = $this->getType()) {
-            return UrlHelper::cpUrl('wishlist/lists/' . $listType->handle . '/' . $this->id);
+            return UrlHelper::cpUrl('wishlist/lists/' . $listType->handle . '/' . $this->getCanonicalId());
         }
 
         return null;

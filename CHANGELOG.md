@@ -20,6 +20,7 @@
 - Fixed clearing a list leaving behind items whose linked element was in the trash, which reappeared when the element was restored.
 - Fixed `craft.wishlist.getUserList()` not finding the current visitor’s list by `id` when it isn’t of the default list type, and returning an unsaved list with the requested ID when no list matched.
 - Fixed the `wishlist/items/cleanup-orphaned-items` command skipping rows when there were more than 200 to remove, and leaving element and search index rows behind for items whose linked element was deleted.
+- Fixed editing a list in the control panel slideout changing its share reference and leaving copies of its items behind.
 
 ## 3.1.0 - 2026-12-11
 
