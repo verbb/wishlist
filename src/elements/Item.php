@@ -165,9 +165,14 @@ class Item extends Element
                 return null;
             }
 
+            // Items aren't localized, so Craft would otherwise load every element in the primary site. Load them in
+            // each site the items were added from instead, and `setEagerLoadedElements()` picks the item's own site.
+            $siteIds = array_values(array_unique(array_map(fn(Item $item) => $item->_getElementSiteId(), $sourceElements)));
+
             return [
                 'elementType' => $firstElement->elementClass,
                 'map' => $map,
+                'criteria' => ['siteId' => $siteIds],
             ];
         }
 
@@ -319,7 +324,7 @@ class Item extends Element
     public function setEagerLoadedElements(string $handle, array $elements, EagerLoadPlan $plan): void
     {
         if ($handle === 'element') {
-            $this->_element = $elements[0] ?? null;
+            $this->_element = $this->_getEagerLoadedElement($elements, $plan);
         } else {
             parent::setEagerLoadedElements($handle, $elements, $plan);
         }
@@ -536,5 +541,31 @@ class Item extends Element
         }
 
         return true;
+    }
+
+    private function _getElementSiteId(): int
+    {
+        // Match `getElement()`, where `getElementById()` falls back to the current site
+        return $this->elementSiteId ?? Craft::$app->getSites()->getCurrentSite()->id;
+    }
+
+    private function _getEagerLoadedElement(array $elements, EagerLoadPlan $plan): ?ElementInterface
+    {
+        // Keep the first result when the template asked for a specific site
+        if (isset($plan->criteria['siteId']) || isset($plan->criteria['site'])) {
+            return $elements[0] ?? null;
+        }
+
+        // Elements come back in every site the eager-loaded items were added from. Use the one in this item's site.
+        // Elements that aren't localized only exist in the primary site. With no match, `getElement()` loads it lazily.
+        $siteId = $this->_getElementSiteId();
+
+        foreach ($elements as $element) {
+            if ($element->siteId === $siteId || !$element::isLocalized()) {
+                return $element;
+            }
+        }
+
+        return null;
     }
 }

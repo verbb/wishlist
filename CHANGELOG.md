@@ -36,6 +36,7 @@
 - Fixed an error when viewing lists in the control panel that contain items from a disabled or removed plugin, such as Commerce.
 - Fixed an SQL error when sorting items by `title`.
 - Fixed the deprecated `craft.wishlist.item()` causing an error when passed a list type handle.
+- Fixed eager-loading `element` on items returning the linked element in the primary site, instead of the site it was added from.
 
 ## 3.1.0 - 2026-12-11
 
