@@ -198,7 +198,7 @@ class ListElement extends Element
     private ?User $_owner = null;
     private ?User $_user = null;
     private ?FieldLayout $_fieldLayout = null;
-    private array $_items = [];
+    private ?array $_items = null;
 
 
     // Public Methods
@@ -310,7 +310,8 @@ class ListElement extends Element
 
     public function getItems(): array
     {
-        if ($this->_items) {
+        // An empty array means the list has no items, so don't query for them again
+        if ($this->_items !== null) {
             return $this->_items;
         }
 
