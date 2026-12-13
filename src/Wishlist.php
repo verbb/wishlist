@@ -167,11 +167,13 @@ class Wishlist extends Plugin
     private function _registerCpRoutes(): void
     {
         Event::on(UrlManager::class, UrlManager::EVENT_REGISTER_CP_URL_RULES, function(RegisterUrlRulesEvent $event) {
-            $event->rules = array_merge($event->rules, [
-                // User edit screen
+            // User edit screen
+            $userScreenRules = $this->_supportsUserEditScreens() ? [
                 'myaccount/wishlist' => 'wishlist/users/index',
                 'users/<userId:\d+>/wishlist' => 'wishlist/users/index',
+            ] : [];
 
+            $event->rules = array_merge($event->rules, $userScreenRules, [
                 'wishlist' => 'wishlist/lists/index',
                 'wishlist/lists' => 'wishlist/lists/index',
 
@@ -358,7 +360,7 @@ class Wishlist extends Plugin
 
     private function _registerTemplateHooks(): void
     {
-        if ($this->getSettings()->showListInfoTab) {
+        if ($this->getSettings()->showListInfoTab && $this->_supportsUserEditScreens()) {
             // Add Wishlist info to user edit screen
             Event::on(UsersController::class, UsersController::EVENT_DEFINE_EDIT_SCREENS, function(DefineEditUserScreensEvent $event) {
                 if (Wishlist::$plugin->getListTypes()->getEditableListTypeIds()) {
@@ -366,6 +368,13 @@ class Wishlist extends Plugin
                 }
             });
         }
+    }
+
+    private function _supportsUserEditScreens(): bool
+    {
+        // User edit screens (and the `EditUserTrait` our controller uses) were added in Craft 5.1, so the Wishlist
+        // tab isn't available on Craft 5.0
+        return defined(UsersController::class . '::EVENT_DEFINE_EDIT_SCREENS');
     }
 
     private function _registerWidgets(): void

@@ -9,6 +9,7 @@
 
 ### Fixed
 - Fixed a missing permission check on the Lists page.
+- Fixed an error on every request when using Craft 5.0.
 
 ## 3.1.0 - 2026-12-11
 
