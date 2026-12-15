@@ -4,6 +4,8 @@ Wishlist provides events for extending its functionality. Modules and plugins ca
 
 Lists and items are Craft elements, so their save and delete events are Craft’s own element events, triggered on the `ListElement` and `Item` classes.
 
+Purging inactive lists and merging a guest’s list into a user’s list on login remove lists and items directly, without these delete events, so that large purges stay fast. A `beforeDelete` listener can’t prevent those deletions, and `afterDelete` isn’t triggered for them.
+
 ## List Events
 
 ### The `beforeSave` Event
