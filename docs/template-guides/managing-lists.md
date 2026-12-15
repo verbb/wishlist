@@ -121,9 +121,9 @@ The URL examples on this page need the [`allowGetListActions`](docs:get-started/
 
 
 ## Duplicate List
-You can also duplicate a list, including any list items. This can be useful when a list is shared by one user, and another user wants to duplicate it for their own. It will assign this duplicate list to the current user.
+You can also duplicate a list, including any list items. This can be useful when a user wants to start a new list from one they already have, such as reusing last year's gift list. The duplicate is assigned to the current user.
 
-This requires either a `listId` or `reference` to the origin list to duplicate. It's also required to have a logged-in user, which it will assign the new list to. This is to protect against abuse with mass-duplication of lists anonymously.
+This requires either a `listId` or `reference` to the origin list to duplicate. The user must be logged in and own the list, unless they have permission to manage other users' lists of that type. Anyone else gets a 403 error. Requiring a logged-in user also protects against mass-duplication of lists anonymously.
 
 ```twig
 {% for list in craft.wishlist.lists().all() %}
