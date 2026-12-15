@@ -31,7 +31,7 @@ The query accepts the same arguments as Craft’s element queries, such as `id`,
 | `typeId` | `[QueryArgument]` | Narrows the results to lists of the list types with these IDs. |
 | `userId` | `[QueryArgument]` | Narrows the results to lists owned by the users with these IDs. |
 | `reference` | `[String]` | Narrows the results to the lists with these references. References are matched exactly. |
-| `default` | `Boolean` | Narrows the results to lists that are their owner’s default list when `true`. |
+| `default` | `Boolean` | Narrows the results to lists marked as their owner’s default list when `true`. Only lists imported with Feed Me’s **Default List** field, or migrated from Shortlist, are marked this way. |
 
 This example fetches the lists owned by the user with an ID of 1, with the title of each item’s linked element.
 
@@ -40,7 +40,6 @@ This example fetches the lists owned by the user with an ID of 1, with the title
   wishlists(userId: 1) {
     id
     title
-    default
     items {
       id
       title
@@ -56,7 +55,6 @@ This example fetches the lists owned by the user with an ID of 1, with the title
       {
         "id": "4562",
         "title": "Wishlist",
-        "default": true,
         "items": [
           {
             "id": "4570",
@@ -67,7 +65,6 @@ This example fetches the lists owned by the user with an ID of 1, with the title
       {
         "id": "4588",
         "title": "Favourites",
-        "default": false,
         "items": []
       }
     ]

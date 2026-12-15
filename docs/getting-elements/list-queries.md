@@ -141,18 +141,20 @@ $lists = \verbb\wishlist\elements\ListElement::find()
 ::: reference
 ### `default`
 
-Narrows the query results to lists that are their owner’s default list. Pass `true`, because `false` doesn’t filter the results.
+Narrows the query results to lists marked as their owner’s default list. Pass `true`, because `false` doesn’t filter the results.
+
+Only lists imported with Feed Me’s **Default List** field, or migrated from Shortlist, are marked this way. Lists created on the front end or in the control panel aren’t. To get the list Wishlist treats as the visitor’s default, use [`craft.wishlist.getUserList()`](docs:template-guides/displaying-a-user-wishlist).
 
 ::: code
 ```twig Twig
-{# Fetch the current visitor’s default list #}
+{# Fetch the current visitor’s lists marked as default #}
 {% set list = craft.wishlist.lists()
     .default(true)
     .one() %}
 ```
 
 ```php PHP
-// Fetch the user’s default list
+// Fetch the user’s lists marked as default
 $list = \verbb\wishlist\elements\ListElement::find()
     ->userId($user->id)
     ->default(true)

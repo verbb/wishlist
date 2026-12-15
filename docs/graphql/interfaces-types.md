@@ -55,7 +55,7 @@ The list’s reference, which identifies it in shared list links.
 
 **Type:** `Boolean`
 
-Whether the list is its owner’s default list.
+Whether the list is marked as its owner’s default list. Only lists imported with Feed Me’s **Default List** field, or migrated from Shortlist, are marked this way, so it’s `null` for lists created on the front end or in the control panel.
 :::
 
 ::: reference

@@ -156,7 +156,7 @@ As Wishlist supports having multiple lists and multiple list types, when adding 
 
 When adding an element to the list type of your choice, Wishlist will create the list if it doesn't exist, or fetch that list and add the item to that list.
 
-There are cases where you may want a new list created when adding an item. You could have multiple "Favourites" lists, each with their own purpose. You can pass in `newList` as a parameter to force a new list to be created, rather than just using the first available one for the user.
+There are cases where you may want a new list created when adding an item. You could have multiple "Favourites" lists, each with their own purpose. You can pass in `newList` as a parameter to force a new list to be created, rather than using the user's most recently created list of that type.
 
 ::: code
 ```twig Form

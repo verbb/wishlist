@@ -29,6 +29,8 @@ The current user is whoever is viewing the page, whether they're signed in or a 
 
 `craft.wishlist.getUserList(params)` returns the current user's default list. A list is always returned, even when the user hasn't added anything yet. In that case it's a new, unsaved list with no items, which Wishlist saves the first time the user adds an item.
 
+When a user has more than one list of a type, their default list is the one created most recently. Adding, removing and toggling items without a `listId` uses the same list, so a new list of the default type, such as one made with the [Add List](docs:template-guides/managing-lists) form, becomes where those actions go. To keep working with an earlier list, pass its `listId`.
+
 `params` is an optional hash of [list query parameters](docs:getting-elements/list-queries). Pass `listType` with a list type's handle to get the user's list of that type instead of the default list type.
 
 ```twig

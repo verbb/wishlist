@@ -87,7 +87,7 @@ The private credential that identifies the guest who owns the list. It remains a
 
 **Type:** `bool|null`
 
-Whether the list is its owner’s default list.
+Whether the list is marked as its owner’s default list. Only lists imported with Feed Me’s **Default List** field, or migrated from Shortlist, are marked this way, so it’s `null` for lists created on the front end or in the control panel. `craft.wishlist.getUserList()` doesn’t use it.
 :::
 
 ::: reference
