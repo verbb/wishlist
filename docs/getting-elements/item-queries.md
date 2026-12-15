@@ -178,6 +178,7 @@ Narrows the query results based on the IDs of the elements the items link to.
 | `'not 1'` | not created for an element with an ID of 1. |
 | `[1, 2]` | created for an element with an ID of 1 or 2. |
 | `['not', 1, 2]` | not created for an element with an ID of 1 or 2. |
+| `':notempty:'` | whose linked element hasn’t been permanently deleted. |
 
 ::: code
 ```twig Twig

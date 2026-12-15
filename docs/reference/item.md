@@ -13,7 +13,7 @@ An item is one entry in a list, linking the list to an element such as an entry 
 {% endfor %}
 ```
 
-The linked element can have been deleted since the item was added, so check `item.element` before using it.
+The linked element can have been deleted since the item was added. While it’s in the trash, item queries leave the item out. Once it’s permanently deleted, the item comes back with no element, so check `item.element` before using it, or add `.elementId(':notempty:')` to an item query to leave those items out.
 
 <span id="attributes"></span>
 
