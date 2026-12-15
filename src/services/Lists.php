@@ -231,16 +231,17 @@ class Lists extends Component
                 // Taken from craft\services\Elements::deleteElement(); Using the method directly
                 // takes too many resources since it retrieves the list before deleting it.
 
-                // Get element IDs for items first before foreign
+                // Get element IDs for items first before foreign keys remove their list rows. Include items removed
+                // from the list (soft-deleted), which would otherwise keep their element rows. An empty list ID param
+                // wouldn't filter the query at all, so only look up items when there are lists to purge.
                 $itemIds = [];
 
-                // Include items removed from the list (soft-deleted), which would otherwise keep their element rows
-                foreach ($listIds as $listId) {
-                    $itemIds = array_merge($itemIds, Item::find()
-                        ->listId($listId)
+                if ($listIds) {
+                    $itemIds = Item::find()
+                        ->listId($listIds)
                         ->status(null)
                         ->trashed(null)
-                        ->ids());
+                        ->ids();
                 }
 
                 // Delete the elements' table rows, which will cascade across all other InnoDB tables
