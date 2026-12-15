@@ -38,11 +38,15 @@ class Items extends Component
         return Craft::$app->getElements()->saveElement($element, $runValidation, $propagate, $updateItemSearchIndexes);
     }
 
-    public function deleteItemsForList(int $listId, ?int $siteId = null): bool
+    public function deleteItemsForList(int $listId, ?int $siteId = null, array $exceptItemIds = []): bool
     {
         $query = Item::find()
             ->listId($listId)
             ->status(null);
+
+        if ($exceptItemIds) {
+            $query->id(array_merge(['not'], $exceptItemIds));
+        }
 
         // Include items whose linked element is in the trash. They're hidden from the list until the element is
         // restored, so leaving them behind would bring them back into a cleared list. Delete the loaded elements

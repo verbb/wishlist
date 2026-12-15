@@ -22,6 +22,7 @@ use craft\web\View;
 
 use craft\commerce\Plugin as Commerce;
 use craft\commerce\base\Purchasable;
+use craft\commerce\models\LineItem;
 
 use yii\base\Exception;
 use yii\helpers\Markdown;
@@ -477,6 +478,7 @@ class ListsController extends BaseController
 
         $cart = Commerce::getInstance()->getCarts()->getCart(true);
         $itemIdsToRemove = [];
+        $lineItemKeys = [];
 
         // Fire a 'beforeAddToCart' event
         if ($this->hasEventHandlers(self::EVENT_BEFORE_ADD_TO_CART)) {
@@ -548,6 +550,8 @@ class ListsController extends BaseController
                         ]));
                     }
 
+                    $lineItemKeys[$item->id] = $this->_getLineItemKey($lineItem);
+
                     // Should we remove it from the list?
                     $removeFromList = $this->request->getParam("purchasables.{$key}.removeFromList", false);
 
@@ -564,6 +568,17 @@ class ListsController extends BaseController
             ]);
         }
 
+        // Commerce drops line items it won't accept, such as purchasables that are no longer available, when it
+        // recalculates the cart. Keep those items in the list, as they never reached the cart.
+        $cartLineItemKeys = [];
+
+        foreach ($cart->getLineItems() as $lineItem) {
+            $cartLineItemKeys[$this->_getLineItemKey($lineItem)] = true;
+        }
+
+        $droppedItemIds = array_keys(array_filter($lineItemKeys, fn(string $key) => !isset($cartLineItemKeys[$key])));
+        $itemIdsToRemove = array_diff($itemIdsToRemove, $droppedItemIds);
+
         foreach ($itemIdsToRemove as $itemId) {
             Craft::$app->getElements()->deleteElementById($itemId);
         }
@@ -578,7 +593,7 @@ class ListsController extends BaseController
 
         // Should we remove all items from the list after adding?
         if ($canModifyList && $this->request->getParam('clearList')) {
-            Wishlist::$plugin->getItems()->deleteItemsForList($listId);
+            Wishlist::$plugin->getItems()->deleteItemsForList($listId, null, $droppedItemIds);
         }
 
         return $this->returnSuccess('Items added to cart.', [], $list);
@@ -1195,6 +1210,11 @@ class ListsController extends BaseController
         }
 
         return false;
+    }
+
+    private function _getLineItemKey(LineItem $lineItem): string
+    {
+        return $lineItem->purchasableId . ':' . $lineItem->getOptionsSignature();
     }
 
     private function _renderEmail(string $key, array $variables): Message

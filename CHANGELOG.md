@@ -40,6 +40,7 @@
 - Fixed GraphQL list and item types only including custom fields from one list type’s field layouts.
 - Fixed deleting a list from its edit page in the control panel failing for users who don’t own the list.
 - Fixed adding a disabled list to the cart, sharing it by email or duplicating it failing with a “No list exists” error.
+- Fixed adding a list to the cart with `clearList` or `removeFromList` removing items from the list that Commerce didn’t add to the cart, such as products that are no longer available. Those items now stay in the list.
 - Fixed new lists of a non-default list type taking the default list type’s name as their title.
 - Fixed an error when viewing lists in the control panel that contain items from a disabled or removed plugin, such as Commerce.
 - Fixed an SQL error when sorting items by `title`.
