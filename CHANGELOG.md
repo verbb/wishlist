@@ -39,6 +39,7 @@
 - Fixed front-end forms that post to a Wishlist action URL showing a 404 page instead of returning to the page when the action fails.
 - Fixed GraphQL list and item types only including custom fields from one list type’s field layouts.
 - Fixed deleting a list from its edit page in the control panel failing for users who don’t own the list.
+- Fixed lists belonging to a deleted user showing “Guest” as their owner in the control panel. They now show “Deleted user”.
 - Fixed adding a disabled list to the cart, sharing it by email or duplicating it failing with a “No list exists” error.
 - Fixed adding a list to the cart with `clearList` or `removeFromList` removing items from the list that Commerce didn’t add to the cart, such as products that are no longer available. Those items now stay in the list.
 - Fixed new lists of a non-default list type taking the default list type’s name as their title.

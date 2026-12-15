@@ -176,6 +176,8 @@
                 <div class="value">
                     {% if list.user %}
                         {{ 'User' | t('wishlist') }}
+                    {% elseif list.userId %}
+                        {{ 'Deleted user' | t('wishlist') }}
                     {% else %}
                         {{ 'Guest' | t('wishlist') }}
                     {% endif %}

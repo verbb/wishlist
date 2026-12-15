@@ -60,6 +60,7 @@ return [
   'Default Owner' => 'Default Owner',
   'Default?' => 'Default?',
   'Delete' => 'Delete',
+  'Deleted user' => 'Deleted user',
   'Done' => 'Done',
   'Don’t import' => 'Don’t import',
   'Each submitted item must be an array.' => 'Each submitted item must be an array.',

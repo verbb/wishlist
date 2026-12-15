@@ -524,7 +524,12 @@ class ListElement extends Element
         if ($attribute == 'owner') {
             $owner = $this->getOwner();
 
-            return $owner ? Cp::elementChipHtml($owner) : Craft::t('wishlist', 'Guest');
+            if ($owner) {
+                return Cp::elementChipHtml($owner);
+            }
+
+            // A list keeps its owner's ID when the user is deleted, so it isn't a guest's list
+            return $this->userId ? Craft::t('wishlist', 'Deleted user') : Craft::t('wishlist', 'Guest');
         } elseif ($attribute == 'type') {
             if ($listType = $this->getType()) {
                 return Craft::t('site', $listType->name);
