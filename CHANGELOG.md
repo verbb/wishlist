@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.2.0 - 2026-12-19
 
 ### Added
 - Added the Wishlist Usage and Most Saved Items dashboard widgets, showing how many people use lists and which items are saved most often. See the [docs](https://verbb.io/craft-plugins/wishlist/docs/v3/feature-tour/popular-items). ([#172](https://github.com/verbb/wishlist/issues/172))
