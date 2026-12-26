@@ -11,6 +11,8 @@
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
 - Fixed `craft.wishlist.getUserList()` causing an error when passed query params such as `orderBy` or `with` and the visitor has no matching list.
+- Fixed `list.hasItem()` and `item.inList()` returning `true` for every item when the list hasn’t been saved yet.
+- Fixed `list.hasItem()` and `item.inList()` matching unrelated items when the item’s element has been permanently deleted.
 - Fixed the deprecated `craft.wishlist.item()` returning other users’ items when it isn’t given a list ID.
 - Fixed the `craft.wishlist.item()` deprecation warning recommending `craft.wishlist.items(params)`, which doesn’t accept params.
 - Fixed item queries repeating or skipping items across pages when items were saved at the same time.

@@ -346,12 +346,14 @@ class Item extends Element
         // Default to searching in the same list
         $list = $list ?? $this->getList();
 
-        if (!$list) {
+        // An unsaved list has no items, and the query below would ignore its empty ID and search every list
+        if (!$list?->id) {
             return false;
         }
 
-        // Find the exact matching item
+        // Find the exact matching item. Once its element has been deleted, an item can only match itself.
         $existingItem = Item::find()
+            ->id($this->elementId ? null : ($this->getCanonicalId() ?? false))
             ->elementId($this->elementId)
             ->elementSiteId($this->elementSiteId)
             ->listId($list->id)
