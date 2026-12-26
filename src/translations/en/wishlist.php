@@ -178,6 +178,7 @@ return [
   'Too many PDF generation requests. Please try again later.' => 'Too many PDF generation requests. Please try again later.',
   'Too many share emails. Please try again later.' => 'Too many share emails. Please try again later.',
   'Unable to duplicate list “{errors}”.' => 'Unable to duplicate list “{errors}”.',
+  'Unable to duplicate list.' => 'Unable to duplicate list.',
   'Unique Saved Items' => 'Unique Saved Items',
   'Upvote' => 'Upvote',
   'Upvote lists migrated.' => 'Upvote lists migrated.',

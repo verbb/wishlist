@@ -22,6 +22,7 @@
 - Fixed front-end forms that post to a Wishlist action URL without a `redirect` running the action a second time and showing an error after it succeeded.
 - Fixed removing an item that was saved with options failing when the options aren’t included in the request.
 - Fixed an empty list being left behind when adding or toggling an item with `newList` fails.
+- Fixed an error when duplicating a list from the front end if an event listener prevents the list or one of its items from being saved.
 - Fixed the `action` value in JSON responses being incorrect when adding, toggling or removing items, or creating a list.
 - Fixed the Wishlist Usage widget counting unsaved control panel changes to lists and items as extra lists and saved items.
 

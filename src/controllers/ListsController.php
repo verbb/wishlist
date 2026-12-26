@@ -782,14 +782,21 @@ class ListsController extends BaseController
             return $this->returnError($message);
         }
 
-        $newList = Craft::$app->getElements()->duplicateElement($list, [
-            'userId' => $currentUser->id,
-        ]);
+        try {
+            Craft::$app->getElements()->duplicateElement($list, [
+                'userId' => $currentUser->id,
+            ]);
+        } catch (InvalidElementException $e) {
+            // This can be the list, one of its items or something nested in either. There are no errors when a
+            // `beforeSave` listener refused it without adding any.
+            $errors = $e->element->getErrors();
 
-        if ($newList->getErrors()) {
-            $message = Craft::t('wishlist', 'Unable to duplicate list “{errors}”.', ['errors' => Json::encode($newList->getErrors())]);
+            $message = $errors
+                ? Craft::t('wishlist', 'Unable to duplicate list “{errors}”.', ['errors' => Json::encode($errors)])
+                : Craft::t('wishlist', 'Unable to duplicate list.');
 
-            Wishlist::error($message);
+            // Craft's own message says which element it was, which is only useful in the log
+            Wishlist::error($message . ' ' . $e->getMessage());
 
             return $this->returnError($message);
         }
