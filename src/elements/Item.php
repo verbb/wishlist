@@ -522,7 +522,8 @@ class Item extends Element
 
     protected function cpEditUrl(): ?string
     {
-        return UrlHelper::cpUrl('wishlist/lists/' . $this->_getListType()->handle . '/' . $this->listId . '/items/' . $this->id);
+        // The item edit page doesn't handle drafts, so a draft links to the item it belongs to
+        return UrlHelper::cpUrl('wishlist/lists/' . $this->_getListType()->handle . '/' . $this->listId . '/items/' . $this->getCanonicalId());
     }
 
     protected function attributeHtml(string $attribute): string

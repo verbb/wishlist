@@ -5,6 +5,7 @@
 ### Fixed
 - Fixed adding a list to the cart losing quantity when the list has the same product more than once and it’s already in the cart.
 - Fixed logging in with `mergeLastListOnLogin` enabled removing list items that have unsaved changes in the control panel.
+- Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
 - Fixed eager-loading `items` on lists not returning the newest items first.
 
 ## 3.2.0 - 2026-12-19
