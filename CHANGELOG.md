@@ -9,6 +9,7 @@
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
 - Fixed eager-loading `items` on lists not returning the newest items first.
 - Fixed an SQL error when calling `exists()` on an item query sorted by `title`.
+- Fixed front-end forms that post to a Wishlist action URL without a `redirect` running the action a second time and showing an error after it succeeded.
 
 ## 3.2.0 - 2026-12-19
 

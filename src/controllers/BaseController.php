@@ -183,9 +183,12 @@ class BaseController extends Controller
         $this->setSuccessFlash(Craft::t('wishlist', $message));
 
         if ($this->request->getIsPost()) {
+            // Without a `redirect`, Craft redirects to the request path. For a form that posts to the action URL itself,
+            // that would run the action a second time as a GET request, so go back to the referring page instead.
+            $default = $this->_isActionPathRequest() ? ($this->request->referrer ?? Craft::$app->getHomeUrl()) : null;
 
             // Pass object to redirect for URL variables
-            return $this->redirectToPostedUrl($object);
+            return $this->redirectToPostedUrl($object, $default);
         }
 
         return $this->redirect($this->request->referrer);
@@ -215,7 +218,7 @@ class BaseController extends Controller
         // A form that posts to the action URL itself, such as `getAddItemUrl()`, has no page for Craft to
         // render the error on, so it would fall through to a 404. Send it back to the referring page instead,
         // as for GET requests. Forms that post to their own page still get the route params.
-        if ($this->request->getIsPost() && $this->request->getSegment(1) === Craft::$app->getConfig()->getGeneral()->actionTrigger) {
+        if ($this->request->getIsPost() && $this->_isActionPathRequest()) {
             return $this->redirect($this->request->referrer);
         }
 
@@ -233,6 +236,11 @@ class BaseController extends Controller
 
     // Private Methods
     // =========================================================================
+
+    private function _isActionPathRequest(): bool
+    {
+        return $this->request->getSegment(1) === Craft::$app->getConfig()->getGeneral()->actionTrigger;
+    }
 
     private function _saveWithGuestLimits(string $resource, ?string $sessionId, int $rateLimit, int $activeLimit, callable $save): bool
     {
