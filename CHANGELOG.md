@@ -11,6 +11,7 @@
 - Fixed an SQL error when calling `exists()` on an item query sorted by `title`.
 - Fixed front-end forms that post to a Wishlist action URL without a `redirect` running the action a second time and showing an error after it succeeded.
 - Fixed the `action` value in JSON responses being incorrect when adding, toggling or removing items, or creating a list.
+- Fixed the Wishlist Usage widget counting unsaved control panel changes to lists and items as extra lists and saved items.
 
 ## 3.2.0 - 2026-12-19
 

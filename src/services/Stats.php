@@ -20,8 +20,9 @@ use DateTime;
  * Aggregate usage figures for lists and the elements saved to them.
  *
  * Figures reflect the lists that currently exist. Inactive lists purged by garbage collection, and lists or items
- * in the trash, are not counted. A "save" is one list containing an element, so an element added to the same list
- * several times with different options still counts once for that list.
+ * in the trash, are not counted. Neither are drafts, which have their own rows for unsaved control panel edits. A
+ * "save" is one list containing an element, so an element added to the same list several times with different options
+ * still counts once for that list.
  */
 class Stats extends Component
 {
@@ -205,7 +206,10 @@ class Stats extends Component
         $query = (new Query())
             ->from(['lists' => '{{%wishlist_lists}}'])
             ->innerJoin(['listElements' => Table::ELEMENTS], '[[listElements.id]] = [[lists.id]]')
-            ->where(['listElements.dateDeleted' => null]);
+            ->where([
+                'listElements.dateDeleted' => null,
+                'listElements.draftId' => null,
+            ]);
 
         if (isset($criteria['listTypeId'])) {
             $query->andWhere(['lists.typeId' => $criteria['listTypeId']]);
@@ -223,6 +227,7 @@ class Stats extends Component
             ->innerJoin(['savedElements' => Table::ELEMENTS], '[[savedElements.id]] = [[items.elementId]]')
             ->andWhere([
                 'itemElements.dateDeleted' => null,
+                'itemElements.draftId' => null,
                 'savedElements.dateDeleted' => null,
             ]);
 
