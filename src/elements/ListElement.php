@@ -470,7 +470,20 @@ class ListElement extends Element
         $listRecord->sessionId = $this->sessionId;
         $listRecord->default = $this->default;
 
+        // Record which attributes changed, so Craft can merge them into the list's drafts. Applying a draft would
+        // otherwise put back the values from when it was created.
+        $dirtyAttributes = array_keys($listRecord->getDirtyAttributes([
+            'typeId',
+            'reference',
+            'lastIp',
+            'userId',
+            'sessionId',
+            'default',
+        ]));
+
         $listRecord->save(false);
+
+        $this->setDirtyAttributes($dirtyAttributes);
 
         $this->id = $listRecord->id;
 

@@ -452,6 +452,16 @@ class Item extends Element
         return UrlHelper::removeUrl($element, $params);
     }
 
+    public function mergeCanonicalChanges(): void
+    {
+        parent::mergeCanonicalChanges();
+
+        // Craft would read `options` from a custom field with that handle, so merge the item's own options here instead
+        if ($this->isAttributeOutdated('optionsSignature') && !$this->isAttributeModified('optionsSignature')) {
+            $this->setOptions($this->getCanonical()->getOptions());
+        }
+    }
+
     public function afterSave(bool $isNew): void
     {
         $previousListId = null;
@@ -481,7 +491,19 @@ class Item extends Element
         $record->options = $this->getOptions();
         $record->optionsSignature = $this->getOptionsSignature();
 
+        // Record which attributes changed, so Craft can merge them into the item's drafts. Applying a draft would
+        // otherwise put back the values from when it was created. `options` are covered by their signature.
+        $dirtyAttributes = array_keys($record->getDirtyAttributes([
+            'elementId',
+            'elementSiteId',
+            'elementClass',
+            'listId',
+            'optionsSignature',
+        ]));
+
         $record->save(false);
+
+        $this->setDirtyAttributes($dirtyAttributes);
 
         $this->id = $record->id;
 
