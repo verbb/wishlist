@@ -17,8 +17,12 @@ use craft\elements\Entry;
 use craft\elements\GlobalSet;
 use craft\elements\Tag;
 use craft\elements\User;
+use craft\errors\InvalidFieldException;
 use craft\helpers\Gql as GqlHelper;
 use craft\models\GqlSchema;
+
+use GraphQL\Type\Definition\ListOfType;
+use GraphQL\Type\Definition\ResolveInfo;
 
 class Gql extends GqlHelper
 {
@@ -50,6 +54,41 @@ class Gql extends GqlHelper
         $element = $item->getElement();
 
         return self::canQueryLinkedElement($element) ? $element : null;
+    }
+
+    /**
+     * Lets custom fields from several field layouts share one GraphQL type.
+     *
+     * Some fields have a resolver that expects the element to have the field. Date throws an exception when it
+     * doesn't, and Checkboxes and Multi-select return text for a type that's a list. Resolve those to `null` instead.
+     */
+    public static function prepareSharedContentFields(array $definitions): array
+    {
+        foreach ($definitions as $handle => $definition) {
+            // Fields without a resolver of their own already give `null`
+            if (!is_array($definition) || !isset($definition['resolve'])) {
+                continue;
+            }
+
+            $resolve = $definition['resolve'];
+
+            $definitions[$handle]['resolve'] = function(mixed $source, array $arguments, mixed $context, ResolveInfo $resolveInfo) use ($handle, $resolve) {
+                if (!$source instanceof ElementInterface || $source->getFieldLayout()?->getFieldByHandle($handle)) {
+                    return $resolve($source, $arguments, $context, $resolveInfo);
+                }
+
+                // Still ask the resolver, as relation fields give an empty list, and their type doesn't allow `null`
+                try {
+                    $value = $resolve($source, $arguments, $context, $resolveInfo);
+                } catch (InvalidFieldException) {
+                    return null;
+                }
+
+                return $resolveInfo->returnType instanceof ListOfType && !is_iterable($value) ? null : $value;
+            };
+        }
+
+        return $definitions;
     }
 
     /**

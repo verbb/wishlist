@@ -4,6 +4,7 @@ namespace verbb\wishlist\gql\types\generators;
 use verbb\wishlist\elements\ListElement;
 use verbb\wishlist\gql\interfaces\ListInterface;
 use verbb\wishlist\gql\types\ListType;
+use verbb\wishlist\helpers\Gql;
 
 use Craft;
 use craft\gql\base\Generator;
@@ -36,6 +37,7 @@ class ListGenerator extends Generator implements GeneratorInterface, SingleGener
             $contentFieldGqlTypes += self::getContentFields($layout);
         }
 
+        $contentFieldGqlTypes = Gql::prepareSharedContentFields($contentFieldGqlTypes);
         $listFields = Craft::$app->getGql()->prepareFieldDefinitions(array_merge(ListInterface::getFieldDefinitions(), $contentFieldGqlTypes), $typeName);
 
         return GqlEntityRegistry::getEntity($typeName) ?: GqlEntityRegistry::createEntity($typeName, new ListType([

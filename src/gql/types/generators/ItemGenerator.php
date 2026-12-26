@@ -4,6 +4,7 @@ namespace verbb\wishlist\gql\types\generators;
 use verbb\wishlist\elements\Item;
 use verbb\wishlist\gql\interfaces\ItemInterface;
 use verbb\wishlist\gql\types\ItemType;
+use verbb\wishlist\helpers\Gql;
 
 use Craft;
 use craft\gql\base\Generator;
@@ -36,6 +37,7 @@ class ItemGenerator extends Generator implements GeneratorInterface, SingleGener
             $contentFieldGqlTypes += self::getContentFields($layout);
         }
 
+        $contentFieldGqlTypes = Gql::prepareSharedContentFields($contentFieldGqlTypes);
         $itemFields = Craft::$app->getGql()->prepareFieldDefinitions(array_merge(ItemInterface::getFieldDefinitions(), $contentFieldGqlTypes), $typeName);
 
         return GqlEntityRegistry::getEntity($typeName) ?: GqlEntityRegistry::createEntity($typeName, new ItemType([
