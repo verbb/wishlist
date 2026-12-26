@@ -10,6 +10,7 @@ use verbb\wishlist\models\Settings;
 
 use Craft;
 use craft\base\ElementInterface;
+use craft\db\Query;
 
 use yii\base\Exception;
 use yii\web\BadRequestHttpException;
@@ -302,6 +303,8 @@ class ItemsController extends BaseController
             }
 
             if ($errors) {
+                $this->_deleteUnusedNewList($batchNewListId);
+
                 foreach ($errors as $itemError) {
                     return $this->returnError($itemError->message, $itemError->params);
                 }
@@ -389,6 +392,8 @@ class ItemsController extends BaseController
             }
 
             if ($errors) {
+                $this->_deleteUnusedNewList($batchNewListId);
+
                 foreach ($errors as $itemError) {
                     return $this->returnError($itemError->message, $itemError->params);
                 }
@@ -555,6 +560,27 @@ class ItemsController extends BaseController
         }
 
         return $postItem;
+    }
+
+    private function _deleteUnusedNewList(?int $listId): void
+    {
+        if (!$listId) {
+            return;
+        }
+
+        // Other items in the same request may have been saved to the list, so only delete it when it was never used
+        $hasItems = (new Query())
+            ->from(['{{%wishlist_items}}'])
+            ->where(['listId' => $listId])
+            ->exists();
+
+        if ($hasItems) {
+            return;
+        }
+
+        // The list has to be saved before its first item can be. Without an item, it would become the visitor's default
+        // list, and each retry would add another. Skip the trash, as it was only created for this request.
+        Craft::$app->getElements()->deleteElementById($listId, ListElement::class, null, true);
     }
 
     private function _prepareVariableArray(array &$variables): void
