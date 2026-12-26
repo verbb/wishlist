@@ -8,6 +8,7 @@
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
 - Fixed eager-loading `items` on lists not returning the newest items first.
+- Fixed an SQL error when calling `exists()` on an item query sorted by `title`.
 
 ## 3.2.0 - 2026-12-19
 

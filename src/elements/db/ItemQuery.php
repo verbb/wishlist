@@ -109,6 +109,26 @@ class ItemQuery extends ElementQuery
         return $this;
     }
 
+    public function exists($db = null): bool
+    {
+        $cachedResult = $this->getCachedResult();
+
+        if ($cachedResult !== null) {
+            return !empty($cachedResult);
+        }
+
+        // Craft replaces the subquery's select here, which removes the `elementTitle` alias that sorting by title relies
+        // on. The order can't change whether any items exist, so leave it out, as Craft does for `count()`.
+        $orderBy = $this->orderBy;
+        $this->orderBy = null;
+
+        try {
+            return parent::exists($db);
+        } finally {
+            $this->orderBy = $orderBy;
+        }
+    }
+
 
     // Protected Methods
     // =========================================================================
