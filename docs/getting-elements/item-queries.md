@@ -431,7 +431,7 @@ $items = \verbb\wishlist\elements\Item::find()
 ::: reference
 ### `options`
 
-Narrows the query results to items saved with the given options. Wishlist compares a signature of the options, so the keys can be in any order, but every key and value has to match. Use it to find the item for one variation of an element, such as a product in a particular size.
+Narrows the query results to items saved with the given options. Wishlist compares a signature of the options, so the keys can be in any order, but every key and value has to match. A number doesn't match the same number saved as text, which is how a form sends it, as explained in [Item Options](docs:template-guides/managing-items#item-options). Use it to find the item for one variation of an element, such as a product in a particular size.
 
 ::: code
 ```twig Twig

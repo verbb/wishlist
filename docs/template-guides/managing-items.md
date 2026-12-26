@@ -339,7 +339,7 @@ You can also store additional, arbitrary content alongside a Wishlist item in th
 
 ```twig URL
 {% for entry in craft.entries.section('news').all() %}
-    {% set options = { myCustomField: entry.myCustomField, someOption: 'Some Value' } %}
+    {% set options = { myCustomField: entry.myCustomField ~ '', someOption: 'Some Value' } %}
     
     <a href="{{ craft.wishlist.addItemUrl(entry, { options: options }) }}">Add to List</a>
 {% endfor %}
@@ -348,12 +348,14 @@ You can also store additional, arbitrary content alongside a Wishlist item in th
 
 When using item options, you should always ensure that you pass in the same options when managing items. For example, the above shows adding a news entry to your list, with the provided options. We should check to see if that entry with the options set exists, and remove it with the same options.
 
+The values have to be the same type as well. A form sends everything as text, so a Number field is saved as `'5'` and an empty field as `''`, and neither matches the field's own value of `5` or `null`. Writing the value as `entry.myCustomField ~ ''` turns it into text, so the check below finds items added with either example. The exception is text with line breaks, because browsers change them when a form is submitted. Use the URL example for a field that can hold more than one line.
+
 ```twig
 {# Get the default list for the user #}
 {% set list = craft.wishlist.getUserList() %}
 
 {% for entry in craft.entries.section('news').all() %}
-    {% set options = { myCustomField: entry.myCustomField, someOption: 'Some Value' } %}
+    {% set options = { myCustomField: entry.myCustomField ~ '', someOption: 'Some Value' } %}
 
     {% if list.getItem(entry, { options: options }) %}
         <a href="{{ craft.wishlist.removeItemUrl(entry, { options: options }) }}">Remove from List</a>
