@@ -10,6 +10,7 @@
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
 - Fixed item queries repeating or skipping items across pages when items were saved at the same time.
 - Fixed eager-loading `items` on lists not returning the newest items first.
+- Fixed the `title` parameter being ignored by item queries and the `wishlistItems` GraphQL query. It now matches the linked element’s title.
 - Fixed an SQL error when calling `exists()` on an item query sorted by `title`.
 - Fixed front-end forms that post to a Wishlist action URL without a `redirect` running the action a second time and showing an error after it succeeded.
 - Fixed the `action` value in JSON responses being incorrect when adding, toggling or removing items, or creating a list.

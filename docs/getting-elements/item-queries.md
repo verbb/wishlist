@@ -567,6 +567,39 @@ $items = \verbb\wishlist\elements\Item::find()
 :::
 
 ::: reference
+### `title`
+
+Narrows the query results based on the linked elements’ titles.
+
+Items without a title, such as those whose linked element was permanently deleted, are only returned for `':empty:'`.
+
+| Value | Fetches items… |
+| --- | --- |
+| `'Foo'` | whose linked element has a title of `Foo`. |
+| `'Foo*'` | whose linked element has a title that begins with `Foo`. |
+| `'*Foo*'` | whose linked element has a title that contains `Foo`. |
+| `'not Foo'` | whose linked element has a title that isn’t `Foo`. |
+| `['Foo', 'Bar']` | whose linked element has a title of `Foo` or `Bar`. |
+| `':empty:'` | that don’t have a title. |
+
+::: code
+```twig Twig
+{# Fetch items whose linked element has a title that contains "Shirt" #}
+{% set items = craft.wishlist.items()
+    .title('*Shirt*')
+    .all() %}
+```
+
+```php PHP
+// Fetch items whose linked element has a title that contains "Shirt"
+$items = \verbb\wishlist\elements\Item::find()
+    ->title('*Shirt*')
+    ->all();
+```
+:::
+:::
+
+::: reference
 ### `uid`
 
 Narrows the query results based on the items’ UIDs.

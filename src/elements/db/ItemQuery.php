@@ -206,6 +206,13 @@ class ItemQuery extends ElementQuery
             $this->subQuery->andWhere(Db::parseParam('wishlist_items.listId', $this->listId));
         }
 
+        // Items have no titles of their own, so Craft ignores `title`. Filter by the linked element's title instead.
+        if (isset($this->title) && $this->title !== '') {
+            $title = is_string($this->title) ? Db::escapeCommas($this->title) : $this->title;
+
+            $this->subQuery->andWhere(Db::parseParam('element_content.title', $title, '=', true));
+        }
+
         if ($this->optionsSignature) {
             $this->subQuery->andWhere(Db::parseParam('wishlist_items.optionsSignature', $this->optionsSignature));
         }

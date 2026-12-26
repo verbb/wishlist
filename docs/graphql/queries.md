@@ -122,7 +122,7 @@ query SharedList($reference: [String]) {
 
 Returns a list of items, each as an [Item](docs:graphql/interfaces-types#the-iteminterface-interface) type. Use it to fetch the items in one list, or to find which lists include a particular element.
 
-The query accepts the same arguments as Craft’s element queries, such as `id`, `uid`, `site`, `status`, `search`, `limit`, `offset` and `orderBy`, plus the Wishlist arguments below. Each one works like the [item query parameter](docs:getting-elements/item-queries) of the same name.
+The query accepts the same arguments as Craft’s element queries, such as `id`, `uid`, `site`, `status`, `title`, `search`, `limit`, `offset` and `orderBy`, plus the Wishlist arguments below. Each one works like the [item query parameter](docs:getting-elements/item-queries) of the same name, and `title` matches the linked element’s title.
 
 | Argument | Type | Description |
 | --- | --- | --- |
