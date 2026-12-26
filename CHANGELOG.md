@@ -8,6 +8,7 @@
 - Fixed lists being purged as inactive shortly after their title, status or custom fields were updated.
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
+- Fixed item queries repeating or skipping items across pages when items were saved at the same time.
 - Fixed eager-loading `items` on lists not returning the newest items first.
 - Fixed an SQL error when calling `exists()` on an item query sorted by `title`.
 - Fixed front-end forms that post to a Wishlist action URL without a `redirect` running the action a second time and showing an error after it succeeded.

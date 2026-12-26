@@ -24,7 +24,11 @@ class ItemQuery extends ElementQuery
     public bool $enabled = true;
     public bool $trashedElement = false;
 
-    protected array $defaultOrderBy = ['wishlist_items.dateCreated' => SORT_DESC];
+    // Items added in one request share a date, so the ID keeps them in the order they were added on every page
+    protected array $defaultOrderBy = [
+        'wishlist_items.dateCreated' => SORT_DESC,
+        'wishlist_items.id' => SORT_ASC,
+    ];
 
 
     // Public Methods
