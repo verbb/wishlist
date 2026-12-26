@@ -479,6 +479,7 @@ class ListsController extends BaseController
         $cart = Commerce::getInstance()->getCarts()->getCart(true);
         $itemIdsToRemove = [];
         $lineItemKeys = [];
+        $savedLineItems = [];
 
         // Fire a 'beforeAddToCart' event
         if ($this->hasEventHandlers(self::EVENT_BEFORE_ADD_TO_CART)) {
@@ -521,6 +522,9 @@ class ListsController extends BaseController
 
                     // New line items already have a qty of one.
                     if ($lineItem->id) {
+                        // The list can have the same purchasable more than once, and a line item already in the cart is
+                        // loaded from the database each time. Reuse the first copy to keep the qty from earlier items.
+                        $lineItem = $savedLineItems[$lineItem->id] ??= $lineItem;
                         $lineItem->qty += $qty;
                     } else {
                         $lineItem->qty = $qty;

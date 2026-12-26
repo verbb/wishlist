@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Fixed
+- Fixed adding a list to the cart losing quantity when the list has the same product more than once and it’s already in the cart.
 - Fixed eager-loading `items` on lists not returning the newest items first.
 
 ## 3.2.0 - 2026-12-19
