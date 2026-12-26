@@ -490,7 +490,15 @@ class Item extends Element
         $record->elementClass = $this->elementClass;
         $record->listId = $this->listId;
 
-        $record->options = $this->getOptions();
+        $options = $this->getOptions();
+
+        // A database without 4-byte character support can't store emoji. Store them as JSON escape codes there, which decode
+        // back to the same options. The signature always uses the original options, so it's the same for every database.
+        if (!Craft::$app->getDb()->getSupportsMb4()) {
+            $options = StringHelper::replaceMb4(Json::encode($options), fn(string $char) => trim(Json::encode($char, 0), '"'));
+        }
+
+        $record->options = $options;
         $record->optionsSignature = $this->getOptionsSignature();
 
         // Record which attributes changed, so Craft can merge them into the item's drafts. Applying a draft would
