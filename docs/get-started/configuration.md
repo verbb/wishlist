@@ -77,7 +77,7 @@ Whether to purge inactive lists after a certain duration.
 
 **Type:** `string` · **Default:** `'P3M'`
 
-If purging inactive lists is enabled, after this duration they will be purged.
+If purging inactive lists is enabled, after this duration they will be purged. Set to `'0'` to never purge the lists of logged-in users.
 :::
 
 
@@ -86,7 +86,7 @@ If purging inactive lists is enabled, after this duration they will be purged.
 
 **Type:** `string` · **Default:** `'P1D'`
 
-If purging inactive lists is enabled, after this duration only guest lists will be purged.
+If purging inactive lists is enabled, after this duration only guest lists will be purged. Set to `'0'` to never purge guest lists.
 :::
 
 

@@ -591,41 +591,47 @@ class Lists extends Component
             ->andWhere(['not', ['items.elementId' => null]])
             ->andWhere(['itemElements.dateDeleted' => null]);
 
-        $configInterval = ConfigHelper::durationInSeconds($settings->purgeInactiveListsDuration);
-        $edge = new DateTime();
-        $interval = DateTimeHelper::toDateInterval($configInterval);
-        $edge->sub($interval);
+        // As with Craft's own purge settings, a duration of zero means those lists are never purged
+        $userIds = [];
+        $guestIds = [];
 
-        $query = (new Query())
-            ->select(['lists.id'])
-            ->from(['lists' => '{{%wishlist_lists}}'])
-            ->where('[[lists.dateUpdated]] <= :edge', ['edge' => Db::prepareDateForDb($edge)])
-            ->andWhere(['not', ['lists.userId' => null]])
-            ->limit($limit);
+        if ($configInterval = ConfigHelper::durationInSeconds($settings->purgeInactiveListsDuration)) {
+            $edge = new DateTime();
+            $interval = DateTimeHelper::toDateInterval($configInterval);
+            $edge->sub($interval);
 
-        if ($settings->purgeEmptyListsOnly) {
-            $query->andWhere(['not exists', clone $validItemsQuery]);
+            $query = (new Query())
+                ->select(['lists.id'])
+                ->from(['lists' => '{{%wishlist_lists}}'])
+                ->where('[[lists.dateUpdated]] <= :edge', ['edge' => Db::prepareDateForDb($edge)])
+                ->andWhere(['not', ['lists.userId' => null]])
+                ->limit($limit);
+
+            if ($settings->purgeEmptyListsOnly) {
+                $query->andWhere(['not exists', clone $validItemsQuery]);
+            }
+
+            $userIds = $query->column();
         }
 
-        $userIds = $query->column();
+        if ($configInterval = ConfigHelper::durationInSeconds($settings->purgeInactiveGuestListsDuration)) {
+            $edge = new DateTime();
+            $interval = DateTimeHelper::toDateInterval($configInterval);
+            $edge->sub($interval);
 
-        $configInterval = ConfigHelper::durationInSeconds($settings->purgeInactiveGuestListsDuration);
-        $edge = new DateTime();
-        $interval = DateTimeHelper::toDateInterval($configInterval);
-        $edge->sub($interval);
+            $query = (new Query())
+                ->select(['lists.id'])
+                ->from(['lists' => '{{%wishlist_lists}}'])
+                ->where('[[lists.dateUpdated]] <= :edge', ['edge' => Db::prepareDateForDb($edge)])
+                ->andWhere(['lists.userId' => null])
+                ->limit($limit ? max(0, $limit - count($userIds)) : null);
 
-        $query = (new Query())
-            ->select(['lists.id'])
-            ->from(['lists' => '{{%wishlist_lists}}'])
-            ->where('[[lists.dateUpdated]] <= :edge', ['edge' => Db::prepareDateForDb($edge)])
-            ->andWhere(['lists.userId' => null])
-            ->limit($limit ? max(0, $limit - count($userIds)) : null);
+            if ($settings->purgeEmptyGuestListsOnly) {
+                $query->andWhere(['not exists', clone $validItemsQuery]);
+            }
 
-        if ($settings->purgeEmptyGuestListsOnly) {
-            $query->andWhere(['not exists', clone $validItemsQuery]);
+            $guestIds = $query->column();
         }
-
-        $guestIds = $query->column();
 
         return array_values(array_unique(array_merge($userIds, $guestIds)));
     }
