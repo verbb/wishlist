@@ -386,11 +386,13 @@ class Lists extends Component
                                     JOIN {{%elements}} [[elements]] ON [[elements.id]] = [[wishlist_items.id]]
                                     WHERE [[elements.dateDeleted]] IS NULL 
                                     AND [[elements.draftId]] IS NULL
-                                    ORDER BY CASE WHEN [[wishlist_items.elementSiteId]] IS NULL THEN 1 ELSE 0 END, [[wishlist_items.dateUpdated]] DESC
+                                    ORDER BY CASE WHEN [[wishlist_items.elementSiteId]] IS NULL THEN 1 ELSE 0 END, [[elements.dateUpdated]] DESC
                                     ", [':list_id' => $oldestList->id])->queryAll();
 
                                 // Save the first occurrence (newest updated) for each item and site. Older items can be missing a site,
                                 // so they're sorted last and only kept when the list has no other copy of the element.
+                                // The element's date is the one to sort by, as an item's own date changes when it's moved to another list,
+                                // and doesn't change when only its custom fields are edited.
                                 $processedItems = [];
 
                                 foreach ($duplicateItems as $duplicateItem) {
