@@ -354,6 +354,7 @@ class Lists extends Component
                             if (!$settings->allowDuplicates) {
                                 $db->getSchema()->refresh();
 
+                                // Skip drafts, as a pending edit of an item has its own row that matches the item it belongs to
                                 $duplicateItems = $db->createCommand("
                                     SELECT wishlist_items.*
                                     FROM {{%wishlist_items}} [[wishlist_items]]
@@ -361,6 +362,7 @@ class Lists extends Component
                                         FROM {{%wishlist_items}} [[wishlist_items]]
                                         JOIN {{%elements}} [[elements]] ON [[elements.id]] = [[wishlist_items.id]]
                                         WHERE [[elements.dateDeleted]] IS NULL 
+                                        AND [[elements.draftId]] IS NULL
                                         AND [[listId]] = :list_id
                                         GROUP BY [[listId]], [[elementId]], [[optionsSignature]]
                                         HAVING count(*) > 1 ) temp
@@ -369,6 +371,7 @@ class Lists extends Component
                                     AND [[wishlist_items.optionsSignature]] = [[temp.optionsSignature]]
                                     JOIN {{%elements}} [[elements]] ON [[elements.id]] = [[wishlist_items.id]]
                                     WHERE [[elements.dateDeleted]] IS NULL 
+                                    AND [[elements.draftId]] IS NULL
                                     ORDER BY CASE WHEN [[wishlist_items.elementSiteId]] IS NULL THEN 1 ELSE 0 END, [[wishlist_items.dateUpdated]] DESC
                                     ", [':list_id' => $oldestList->id])->queryAll();
 
@@ -388,10 +391,10 @@ class Lists extends Component
                                         continue;
                                     }
 
-                                    // Soft-delete the element, just for safety
+                                    // Soft-delete the element and its drafts, just for safety
                                     $now = new DateTime();
 
-                                    Db::update('{{%elements}}', ['dateDeleted' => Db::prepareDateForDb($now)], ['id' => $duplicateItem['id']]);
+                                    Db::update('{{%elements}}', ['dateDeleted' => Db::prepareDateForDb($now)], ['or', ['id' => $duplicateItem['id']], ['canonicalId' => $duplicateItem['id']]]);
                                     $oldestListChanged = true;
                                 }
                             }
