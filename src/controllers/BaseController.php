@@ -30,6 +30,8 @@ class BaseController extends Controller
     private const GUEST_CREATION_CACHE_PREFIX = 'wishlist.guest-creation.';
     private const GUEST_CREATION_MUTEX_PREFIX = 'wishlist.guest-creation-lock.';
     private const GUEST_STORAGE_MUTEX_PREFIX = 'wishlist.guest-storage-lock.';
+    private const USER_STORAGE_MUTEX_PREFIX = 'wishlist.user-storage-lock.';
+    private const USER_STORAGE_MUTEX_TIMEOUT = 10;
 
 
     // Protected Methods
@@ -37,8 +39,8 @@ class BaseController extends Controller
 
     protected function runGuestStorageAction(callable $callback, ?string $sessionId = null): mixed
     {
-        if (Craft::$app->getUser()->getIdentity()) {
-            return $callback();
+        if ($currentUser = Craft::$app->getUser()->getIdentity()) {
+            return $this->_runUserStorageAction($callback, $currentUser->id);
         }
 
         $sessionId ??= Wishlist::$plugin->getLists()->createList()->sessionId;
@@ -336,6 +338,36 @@ class BaseController extends Controller
                     $mutex?->release($mutexKey);
                 } catch (Throwable) {
                     // The completed write must retain its result if lock cleanup is unavailable.
+                }
+            }
+        }
+    }
+
+    private function _runUserStorageAction(callable $callback, int $userId): mixed
+    {
+        $mutex = Craft::$app->getMutex();
+        $mutexKey = self::USER_STORAGE_MUTEX_PREFIX . $userId;
+
+        // These actions look for a list and an item before saving new ones, so a second request has to wait for the first.
+        // PHP's own session files already make it wait, but sessions stored in the database or Redis don't.
+        try {
+            $hasLock = $mutex?->acquire($mutexKey, self::USER_STORAGE_MUTEX_TIMEOUT) ?? false;
+        } catch (Throwable) {
+            $hasLock = false;
+        }
+
+        // Unlike the guest lock, this one doesn't protect a limit. If it can't be had, carry on without it, as losing the
+        // visitor's change is worse than a possible duplicate.
+        try {
+            // A read replica may not have what the previous request saved yet.
+            return Craft::$app->getDb()->useMaster($callback);
+        } finally {
+            // An action run from inside another one doesn't get the lock, and mustn't release it early.
+            if ($hasLock) {
+                try {
+                    $mutex->release($mutexKey);
+                } catch (Throwable) {
+                    // The completed request must retain its result if lock cleanup is unavailable.
                 }
             }
         }
