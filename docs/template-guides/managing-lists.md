@@ -55,7 +55,7 @@ The URL examples on this page need the [`allowGetListActions`](docs:get-started/
 ```
 
 ```twig URL
-<a href="{{ actionUrl('wishlist/lists/update', { title: 'New Title' }) }}">
+<a href="{{ actionUrl('wishlist/lists/update', { listId: list.id, title: 'New Title' }) }}">
     Update List
 </a>
 ```
