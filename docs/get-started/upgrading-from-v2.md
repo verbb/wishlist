@@ -62,12 +62,17 @@ If you would like to continue using a `ItemQuery`, then call your own `craft.wis
 
 ```twig
 {% set list = craft.wishlist.getUserList() %}
-{% set items = craft.wishlist.items().listId(list.id).all() %}
 
-{% for item in items %}
-    {{ item.title }}
-{% endfor %}
+{% if list.id %}
+    {% set items = craft.wishlist.items().listId(list.id).all() %}
+
+    {% for item in items %}
+        {{ item.title }}
+    {% endfor %}
+{% endif %}
 ```
+
+The `list.id` check matters because a list the user hasn't saved yet has no ID, and an empty `listId` doesn't filter the query, so it would return items from every list.
 
 ### In List
 You can now easily determine if an element is in a list. Rather than fetching an item and using that, you can pass in the element itself, and any additional query params.
@@ -179,7 +184,7 @@ We've also renamed `listTypeHandle` and removed `listTypeId` when using the form
 ### Getting an Item
 The `craft.wishlist.item()` function is now deprecated, in favour of two other methods to handle the same functionality.
 
-If you wanted to fetch an item, you can query them via `craft.wishlist.items(params)`, or if in the context of a list `list.getItem(params)`.
+If you wanted to fetch an item, you can query them via `craft.wishlist.items()`, which takes no arguments, so chain the query params as shown below. In the context of a list, use `list.getItem(entry)` with the element itself.
 
 ```twig
 {# Wishlist v2 #}

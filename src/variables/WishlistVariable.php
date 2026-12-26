@@ -81,7 +81,7 @@ class WishlistVariable
 
     public function item(?int $elementId, ?int $listId = null, ?string $listTypeHandle = null, ?int $elementSiteId = null): ?Item
     {
-        Craft::$app->getDeprecator()->log(__METHOD__, '`craft.wishlist.item()` has been deprecated. Use `craft.wishlist.items(params)` to find items, or `craft.wishlist.addItemUrl/toggleItemUrl/removeItemUrl` to manage items.');
+        Craft::$app->getDeprecator()->log(__METHOD__, '`craft.wishlist.item()` has been deprecated. Use `list.getItem(element)` to find an item in a list, `craft.wishlist.items()` to query items, or `craft.wishlist.addItemUrl/toggleItemUrl/removeItemUrl` to manage items.');
 
         if (!$elementId) {
             return null;

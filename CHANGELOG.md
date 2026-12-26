@@ -9,6 +9,7 @@
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
 - Fixed `craft.wishlist.getUserList()` causing an error when passed query params such as `orderBy` or `with` and the visitor has no matching list.
+- Fixed the `craft.wishlist.item()` deprecation warning recommending `craft.wishlist.items(params)`, which doesn’t accept params.
 - Fixed item queries repeating or skipping items across pages when items were saved at the same time.
 - Fixed eager-loading `items` on lists not returning the newest items first.
 - Fixed the `title` parameter being ignored by item queries and the `wishlistItems` GraphQL query. It now matches the linked element’s title.
