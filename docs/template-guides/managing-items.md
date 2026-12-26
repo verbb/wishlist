@@ -233,15 +233,17 @@ You can also manage multiple items at a time, for example, adding multiple items
 ```
 
 ## Check If in List
-You can also check to see if an item is already in the list, which is useful for changing the layout based on that fact.
+You can also check to see if an item is already in the list, which is useful for changing the layout based on that fact. Pass the found item's `options` to the remove URL, so that it removes that item even when the entry was saved with [options](docs:template-guides/managing-items#item-options).
 
 ```twig
 {# Get the default list for the user #}
 {% set list = craft.wishlist.getUserList() %}
 
 {% for entry in craft.entries.section('news').all() %}
-    {% if list.getItem(entry) %}
-        <a href="{{ craft.wishlist.removeItemUrl(entry) }}">Remove from List</a>
+    {% set item = list.getItem(entry) %}
+
+    {% if item %}
+        <a href="{{ craft.wishlist.removeItemUrl(entry, { options: item.options }) }}">Remove from List</a>
     {% else %}
         <a href="{{ craft.wishlist.addItemUrl(entry) }}">Add to List</a>
     {% endif %}
@@ -255,8 +257,10 @@ You can also check if an item is in a list that isn't the default one. For insta
 {% set list = craft.wishlist.getUserList({ listType: 'favourites' }) %}
 
 {% for entry in craft.entries.section('news').all() %}
-    {% if list.getItem(entry) %}
-        <a href="{{ list.getRemoveItemUrl(entry) }}">Remove from List</a>
+    {% set item = list.getItem(entry) %}
+
+    {% if item %}
+        <a href="{{ list.getRemoveItemUrl(entry, { options: item.options }) }}">Remove from List</a>
     {% else %}
         <a href="{{ list.getAddItemUrl(entry) }}">Add to List</a>
     {% endif %}
@@ -357,7 +361,7 @@ When using item options, you should always ensure that you pass in the same opti
 {% endfor %}
 ```
 
-Without this, Wishlist would find _any_ entry in the list, and would remove the first occurence of that entry in the list, which is likely undesired behaviour.
+Without this, Wishlist would find _any_ entry in the list, and would remove the first occurence of that entry in the list, which is likely undesired behaviour. Toggling only ever matches the exact options, so without them it adds another item for the entry instead of removing the one with options.
 
 ## Submit with JavaScript (Ajax)
 You can also trigger any of the above actions through JavaScript.

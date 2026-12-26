@@ -436,8 +436,10 @@ class ItemsController extends BaseController
                     // Check if we're allowed to manage lists
                     $this->enforceListPermissions($list);
 
-                    // Create the item for the list and element, with additional attributes
-                    $item = $this->_getOrCreateItem($list, $element, $postItem);
+                    // Get the item for the list and element, or create it so there's an item to report the error for
+                    $item = $this->_getItem($list, $element, $postItem)
+                        ?? $this->_getItemWithAnyOptions($list, $element, $postItem)
+                        ?? $this->_createItem($list, $element, $postItem);
 
                     if ($item instanceof ItemError) {
                         $errors[$key] = $item;
@@ -791,6 +793,20 @@ class ItemsController extends BaseController
         }
 
         return null;
+    }
+
+    private function _getItemWithAnyOptions(ListElement $list, ElementInterface $element, array $postItem): ?Item
+    {
+        // Options that were sent have to match exactly, even when they're empty
+        if (isset($postItem['options'])) {
+            return null;
+        }
+
+        return Item::find()
+            ->listId($list->id)
+            ->elementId($element->id)
+            ->elementSiteId($element->siteId)
+            ->one();
     }
 
     private function _createItem(ListElement $list, ElementInterface $element, array $postItem): Item|ItemError

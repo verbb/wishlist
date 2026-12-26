@@ -27,23 +27,23 @@ Front-end item actions accept up to 50 item targets per request. Guest visitors 
 
 ## Show a Save or Remove Button
 
-A product or article page usually shows one button that changes with the item's state. The add and remove URLs act on the visitor's default list, so check whether the element is in that list with `craft.wishlist.getUserList()` and the list's `getItem()` method, then offer the matching action.
+A product or article page usually shows one button that changes with the item's state. The add and remove URLs act on the visitor's default list, so check whether the element is in that list with `craft.wishlist.getUserList()` and the list's `getItem()` method, then offer the matching action. Pass the found item's `options` to the remove URL, so that it removes that item even when the entry was saved with [options](docs:template-guides/managing-items#item-options).
 
 ```twig
 {% set list = craft.wishlist.getUserList() %}
-{% set inWishlist = list.getItem(entry) is not null %}
+{% set item = list.getItem(entry) %}
 
-<form method="post" action="{{ inWishlist ? craft.wishlist.getRemoveItemUrl(entry) : craft.wishlist.getAddItemUrl(entry) }}">
+<form method="post" action="{{ item ? craft.wishlist.getRemoveItemUrl(entry, { options: item.options }) : craft.wishlist.getAddItemUrl(entry) }}">
     {{ csrfInput() }}
     {{ redirectInput(entry.url) }}
 
-    <button type="submit">{{ inWishlist ? 'Remove from Wishlist' : 'Save to Wishlist' }}</button>
+    <button type="submit">{{ item ? 'Remove from Wishlist' : 'Save to Wishlist' }}</button>
 </form>
 ```
 
 `getItem()` returns the list's item for the entry, or `null` when the entry isn't in the list. Avoid `craft.wishlist.getInUserLists()` here, because it's also `true` when the entry is only in another of the visitor's lists, such as a Favourites list, and the remove URL can't take it out of that list. To build the button for another list type, pass the same `listType` to `getUserList()` and to both URL helpers.
 
-If you don't need different labels, `craft.wishlist.getToggleItemUrl(entry)` does the same with a single URL.
+If you don't need different labels, `craft.wishlist.getToggleItemUrl(entry)` does the same with a single URL. For items saved with options, pass the same `options` to it, because it only removes an item whose options match exactly.
 
 ## Building Item Action URLs
 
