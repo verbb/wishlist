@@ -168,10 +168,13 @@ class ListElement extends Element
         if ($handle == 'items') {
             $sourceElementIds = ArrayHelper::getColumn($sourceElements, 'id');
 
+            // Craft clears the item query's order when eager-loading and follows the order of this map instead, so use the
+            // same order as `ItemQuery::$defaultOrderBy`.
             $map = (new Query())
                 ->select('listId as source, id as target')
                 ->from(['{{%wishlist_items}}'])
                 ->where(['listId' => $sourceElementIds])
+                ->orderBy(['dateCreated' => SORT_DESC, 'id' => SORT_ASC])
                 ->all();
 
             return [

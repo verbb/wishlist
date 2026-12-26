@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed eager-loading `items` on lists not returning the newest items first.
+
 ## 3.2.0 - 2026-12-19
 
 ### Added
