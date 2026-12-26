@@ -503,6 +503,12 @@ class ListElement extends Element
 
         parent::afterSave($isNew);
 
+        // A new title, status or custom field value doesn't change the list's own record, so mark the list as active for
+        // guest-retention decisions, as item changes do. Bulk resaves aren't activity.
+        if (!$isNew && !$this->resaving) {
+            Wishlist::$plugin->getLists()->touchList($this->id);
+        }
+
         Wishlist::$plugin->getPdf()->invalidateListCache($this->id);
     }
 
