@@ -19,13 +19,16 @@ use craft\helpers\DateTimeHelper;
 use craft\helpers\Db;
 
 use yii\base\InvalidArgumentException;
+use yii\base\InvalidCallException;
 use yii\base\InvalidConfigException;
+use yii\base\UnknownPropertyException;
 use yii\db\Expression;
 use yii\web\Cookie;
 use yii\web\UserEvent;
 
 use DateTime;
 use Throwable;
+use TypeError;
 
 class Lists extends Component
 {
@@ -124,10 +127,21 @@ class Lists extends Component
 
         // Otherwise, create a new list (unsaved) so we can action things with. It mustn't carry a requested ID, as
         // that would make it look like the stored list with that ID.
-        unset($params['id']);
-        $params['type'] = $listType;
+        unset($params['id'], $params['uid'], $params['type'], $params['typeId']);
 
-        return $this->createList($params);
+        $list = $this->createList(['type' => $listType]);
+
+        // Keep the values a list can hold, such as a title or custom field. Params that only work on a query, such as
+        // `orderBy`, `with` or a date range, can't be set on an element, so skip them.
+        foreach ($params as $name => $value) {
+            try {
+                $list->$name = $value;
+            } catch (InvalidCallException|TypeError|UnknownPropertyException) {
+                continue;
+            }
+        }
+
+        return $list;
     }
 
     public function getListQueryForUser(array $params = []): ListQuery
