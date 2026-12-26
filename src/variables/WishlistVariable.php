@@ -103,7 +103,15 @@ class WishlistVariable
             $query->listTypeId($listType->id);
         }
 
-        if ($item = $query->one()) {
+        // Without a list ID, only look in the visitor's own lists. Items other people saved would otherwise show as saved.
+        $userListIds = $listId ? [] : Wishlist::$plugin->getLists()->getListQueryForUser()->ids();
+
+        if ($userListIds) {
+            $query->listId($userListIds);
+        }
+
+        // An empty list ID doesn't filter the query, so skip it for a visitor with no lists
+        if (($listId || $userListIds) && $item = $query->one()) {
             return $item;
         }
 
