@@ -4,6 +4,7 @@
 
 ### Fixed
 - Fixed adding a list to the cart losing quantity when the list has the same product more than once and it’s already in the cart.
+- Fixed adding a list to the cart showing an error page when the list doesn’t exist, such as when the visitor hasn’t saved anything yet.
 - Fixed logging in with `mergeLastListOnLogin` enabled removing list items that have unsaved changes in the control panel.
 - Fixed lists being purged as inactive shortly after their title, status or custom fields were updated.
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.

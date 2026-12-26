@@ -26,18 +26,22 @@ Once variants are in your list, you can add all of them to your cart in a single
 ```twig
 {% set list = craft.wishlist.getUserList() %}
 
-<form method="POST">
-    <input type="hidden" name="action" value="wishlist/lists/add-to-cart">
-    {{ csrfInput() }}
-    {{ redirectInput('/shop/cart') }}
+{% if list.id %}
+    <form method="POST">
+        <input type="hidden" name="action" value="wishlist/lists/add-to-cart">
+        {{ csrfInput() }}
+        {{ redirectInput('/shop/cart') }}
 
-    <input type="hidden" name="listId" value="{{ list.id }}">
+        <input type="hidden" name="listId" value="{{ list.id }}">
 
-    <input type="submit" value="Add to Cart">
-</form>
+        <input type="submit" value="Add to Cart">
+    </form>
+{% endif %}
 ```
 
 This will look through any Purchasable objects in the list, and add it to your cart.
+
+The `list.id` check hides the button from a visitor who hasn't saved anything yet, because their list has no ID to add to the cart.
 
 ## Adding a Shared List to the Cart
 
@@ -74,17 +78,19 @@ You can even tell Wishlist to use the values in your List or Item custom fields 
 ```twig
 {% set list = craft.wishlist.getUserList() %}
 
-<form method="POST">
-    <input type="hidden" name="action" value="wishlist/lists/add-to-cart">
-    {{ csrfInput() }}
-    {{ redirectInput('/shop/cart') }}
+{% if list.id %}
+    <form method="POST">
+        <input type="hidden" name="action" value="wishlist/lists/add-to-cart">
+        {{ csrfInput() }}
+        {{ redirectInput('/shop/cart') }}
 
-    <input type="hidden" name="listId" value="{{ list.id }}">
-    <input type="hidden" name="populateListFieldOptions" value="true">
-    <input type="hidden" name="populateItemFieldOptions" value="true">
+        <input type="hidden" name="listId" value="{{ list.id }}">
+        <input type="hidden" name="populateListFieldOptions" value="true">
+        <input type="hidden" name="populateItemFieldOptions" value="true">
 
-    <input type="submit" value="Add to Cart">
-</form>
+        <input type="submit" value="Add to Cart">
+    </form>
+{% endif %}
 ```
 
 
@@ -93,20 +99,22 @@ For even greater flexibility, you can include a few other useful bits of informa
 ```twig
 {% set list = craft.wishlist.getUserList() %}
 
-<form method="POST">
-    <input type="hidden" name="action" value="wishlist/lists/add-to-cart">
-    {{ csrfInput() }}
-    {{ redirectInput('/shop/cart') }}
+{% if list.id %}
+    <form method="POST">
+        <input type="hidden" name="action" value="wishlist/lists/add-to-cart">
+        {{ csrfInput() }}
+        {{ redirectInput('/shop/cart') }}
 
-    <input type="hidden" name="listId" value="{{ list.id }}">
+        <input type="hidden" name="listId" value="{{ list.id }}">
 
-    {% for item in list.getItems() %}
-        <input type="hidden" name="purchasables[{{ item.id }}][qty]" value="10">
-        <input type="hidden" name="purchasables[{{ item.id }}][options][test]" value="Some Value">
-    {% endfor %}
+        {% for item in list.getItems() %}
+            <input type="hidden" name="purchasables[{{ item.id }}][qty]" value="10">
+            <input type="hidden" name="purchasables[{{ item.id }}][options][test]" value="Some Value">
+        {% endfor %}
 
-    <input type="submit" value="Add to Cart">
-</form>
+        <input type="submit" value="Add to Cart">
+    </form>
+{% endif %}
 ```
 
 The above will add only the purchasables you supply to the cart. For example, you might want to allow adding individual items to your cart.
@@ -140,16 +148,18 @@ When adding the entire list to the cart, you can clear all items from the list.
 ```twig
 {% set list = craft.wishlist.getUserList() %}
 
-<form method="POST">
-    <input type="hidden" name="action" value="wishlist/lists/add-to-cart">
-    {{ csrfInput() }}
-    {{ redirectInput('/shop/cart') }}
+{% if list.id %}
+    <form method="POST">
+        <input type="hidden" name="action" value="wishlist/lists/add-to-cart">
+        {{ csrfInput() }}
+        {{ redirectInput('/shop/cart') }}
 
-    <input type="hidden" name="listId" value="{{ list.id }}">
-    <input type="checkbox" name="clearList" value="true" checked>
+        <input type="hidden" name="listId" value="{{ list.id }}">
+        <input type="checkbox" name="clearList" value="true" checked>
 
-    <input type="submit" value="Add to Cart">
-</form>
+        <input type="submit" value="Add to Cart">
+    </form>
+{% endif %}
 ```
 
 We're using a checkbox field to allow the user to opt-in or out of this behaviour, but you could also make this a hidden input.

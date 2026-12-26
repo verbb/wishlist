@@ -441,13 +441,22 @@ class ListsController extends BaseController
             return null;
         }
 
-        $listId = $this->request->getRequiredParam('listId');
+        $listId = $this->request->getParam('listId');
+
+        // A list that hasn't been saved yet has no ID, so forms and `list.getAddToCartUrl()` send a blank one or none
+        if (!$listId) {
+            return $this->returnError('List ID must be provided.');
+        }
 
         // Include disabled lists, so `enforceEnabledList()` decides whether they can be used
         $list = ListElement::find()->id($listId)->status(null)->one();
 
         if (!$list) {
-            throw new Exception(Craft::t('wishlist', 'No list exists with the ID “{id}”.', ['id' => $listId]));
+            $message = Craft::t('wishlist', 'No list exists with the ID “{id}”.', ['id' => $listId]);
+
+            Wishlist::error($message);
+
+            return $this->returnError($message);
         }
 
         // Check if we're allowed to manage lists
@@ -459,7 +468,11 @@ class ListsController extends BaseController
 
         // Only the list's owner or manager can use a disabled list. Shared-list visitors still only reach enabled lists.
         if (!$canModifyList && !$list->enabled) {
-            throw new Exception(Craft::t('wishlist', 'No list exists with the ID “{id}”.', ['id' => $listId]));
+            $message = Craft::t('wishlist', 'No list exists with the ID “{id}”.', ['id' => $listId]);
+
+            Wishlist::error($message);
+
+            return $this->returnError($message);
         }
 
         if (!$canModifyList && !Wishlist::$plugin->getLists()->hasMatchingReference($list, $reference)) {
