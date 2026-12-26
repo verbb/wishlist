@@ -8,7 +8,6 @@ use verbb\wishlist\models\Settings;
 
 use Craft;
 use craft\db\Query;
-use craft\helpers\StringHelper;
 use craft\web\Controller;
 
 use yii\web\ForbiddenHttpException;
@@ -165,13 +164,9 @@ class BaseController extends Controller
 
     protected function returnSuccess(string $message, array $params = [], ?object $object = null): Response
     {
-        // Try and determine the action automatically
-        $action = debug_backtrace()[1]['function'] ?? '';
-        $action = str_replace('action', '', $action);
-        $action = StringHelper::toKebabCase($action);
-
-        if ($action) {
-            $params['action'] = $action;
+        // Use the ID of the running action, as some actions call this from a closure
+        if ($this->action) {
+            $params['action'] = $this->action->id;
         }
 
         if ($this->request->getAcceptsJson()) {
@@ -198,13 +193,9 @@ class BaseController extends Controller
     {
         $error = Craft::t('wishlist', $message);
 
-        // Try and determine the action automatically
-        $action = debug_backtrace()[1]['function'] ?? '';
-        $action = str_replace('action', '', $action);
-        $action = StringHelper::toKebabCase($action);
-
-        if ($action) {
-            $params['action'] = $action;
+        // Use the ID of the running action, as some actions call this from a closure
+        if ($this->action) {
+            $params['action'] = $this->action->id;
         }
 
         if ($this->request->getAcceptsJson()) {
