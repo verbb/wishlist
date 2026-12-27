@@ -828,9 +828,19 @@ class ListsController extends BaseController
     // Private Methods
     // =========================================================================
 
+    private function _createEmailValidator(): EmailValidator
+    {
+        // Allow domains such as `münchen.de` when the server can convert them, as Craft does for a user's own email. An
+        // accented part before the `@` is still refused, because many mail servers can't deliver to it.
+        return new EmailValidator([
+            'enableIDN' => App::supportsIdn(),
+            'enableLocalIDN' => false,
+        ]);
+    }
+
     private function _normalizeShareEmailRecipients(User $recipient, mixed $cc, mixed $bcc): ?array
     {
-        $emailValidator = new EmailValidator();
+        $emailValidator = $this->_createEmailValidator();
         $seen = [strtolower((string)$recipient->email) => true];
         $recipients = [
             'cc' => [],
@@ -1002,7 +1012,7 @@ class ListsController extends BaseController
             $values[$attribute] = trim((string)$value);
         }
 
-        if (!(new EmailValidator())->validate($values['email'])) {
+        if (!$this->_createEmailValidator()->validate($values['email'])) {
             return null;
         }
 

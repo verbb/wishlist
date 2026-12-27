@@ -36,6 +36,7 @@
 - Fixed saving a list type that has been deleted, which could remove the default list type and stop project config changes from applying.
 - Fixed list share emails having broken links and stray backslashes when the system message contains HTML, and missing the values of relation, Checkboxes, Multi-select, Dropdown, Radio Buttons and Money fields.
 - Fixed sharing a list by email showing a success message when the email couldn’t be sent, or when an event listener cancelled it.
+- Fixed sharing a list by email not accepting email addresses with a non-ASCII domain.
 - Fixed PDFs attached to share emails being left in Craft’s temp folder.
 - Fixed `craft.wishlist.getUserList()` causing an error when passed query params such as `orderBy` or `with` and the visitor has no matching list.
 - Fixed `list.hasItem()` and `item.inList()` returning `true` for every item when the list hasn’t been saved yet.
