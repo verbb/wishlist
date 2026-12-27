@@ -94,10 +94,28 @@ class ItemResolver extends ElementResolver
         $candidates->clearCachedResult();
         $candidates->limit(null)->offset(null)->asArray(false)->indexBy(null);
         $ids = [];
+        $elements = [];
 
         try {
             foreach ($candidates->each(100) as $item) {
-                if ($item instanceof Item && GqlHelper::resolveItemElement($item) !== null) {
+                if (!$item instanceof Item) {
+                    continue;
+                }
+
+                // Many items can link to the same element, such as when querying by `elementId`, so only load it once.
+                // Permission is still checked for each item.
+                $key = implode('-', [$item->elementClass, $item->elementId, $item->elementSiteId]);
+
+                if (!array_key_exists($key, $elements)) {
+                    // Don't hold on to every element on the site
+                    if (count($elements) >= 100) {
+                        $elements = [];
+                    }
+
+                    $elements[$key] = $item->getElement();
+                }
+
+                if (GqlHelper::canQueryLinkedElement($elements[$key])) {
                     $ids[] = $item->id;
                 }
             }
