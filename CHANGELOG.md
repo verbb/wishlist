@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.3.0 - 2026-12-28
 
 ### Added
 - Added the ability to use an item’s options as a unique identifier in Feed Me feeds, so the same element can be imported more than once with different options.
