@@ -53,6 +53,7 @@
 - Fixed `since` dates passed to `craft.wishlist.mostSaved()` and `craft.wishlist.saveCount()` being read as UTC instead of the site’s time zone.
 - Fixed Feed Me feeds being unable to create lists and items when their target site isn’t the primary site.
 - Fixed an error when a Feed Me feed for items used a custom field as a unique identifier.
+- Fixed Feed Me list feeds failing or saving a blank title when a row has no title. The list type’s name is now used.
 
 ## 3.2.0 - 2026-12-19
 

@@ -8,6 +8,7 @@ use Craft;
 use craft\base\ElementInterface;
 
 use DateTime;
+use Exception;
 
 use Cake\Utility\Hash;
 use craft\feedme\base\Element;
@@ -52,6 +53,19 @@ class WishlistList extends Element
         return [];
     }
 
+    public function parseAttribute($feedData, $fieldHandle, $fieldInfo): mixed
+    {
+        $value = parent::parseAttribute($feedData, $fieldHandle, $fieldInfo);
+
+        // Keep the title the list already has when the feed doesn't provide one, the same as its reference. For a new
+        // list, that's the list type's name. Feed Me skips null, but `parseTitle()` can only return a string.
+        if ($fieldHandle === 'title' && $value === '') {
+            return null;
+        }
+
+        return $value;
+    }
+
     public function getQuery($settings, array $params = []): mixed
     {
         $query = ListElement::find()
@@ -83,6 +97,21 @@ class WishlistList extends Element
 
     // Protected Methods
     // =========================================================================
+
+    protected function parseTitle($feedData, $fieldInfo): string
+    {
+        // Feed Me's own method causes an error for a row that has no title at all
+        if ($this->fetchSimpleValue($feedData, $fieldInfo) === null) {
+            // Without a title to match on, the row could update another of its owner's lists
+            if (!empty($this->feed->fieldUnique['title'])) {
+                throw new Exception('The list has no title to match on. Add one to the feed, or choose a different unique identifier.');
+            }
+
+            return '';
+        }
+
+        return parent::parseTitle($feedData, $fieldInfo);
+    }
 
     protected function parseReference($feedData, $fieldInfo): ?string
     {
