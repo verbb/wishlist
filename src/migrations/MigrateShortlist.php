@@ -93,13 +93,43 @@ class MigrateShortlist extends Migration
 
         if ($shareSlug) {
             $list->reference = substr($shareSlug, 0, 10);
-        } else {
+        } elseif (!$list->reference) {
             $list->reference = Wishlist::$plugin->getLists()->generateReferenceNumber();
         }
 
         $list->save(false);
 
+        $this->_migrateListTitle($list);
+
         return $list;
+    }
+
+    private function _migrateListTitle(ListRecord $list): void
+    {
+        // Leave a title that's already there, as the list may have been renamed since it was first migrated
+        $missingTitle = ['elementId' => $list->id, 'title' => [null, '']];
+
+        if (!(new Query())->from(Table::ELEMENTS_SITES)->where($missingTitle)->exists()) {
+            return;
+        }
+
+        $titles = [];
+
+        // Craft 5 only moves titles out of its old content table for element types it knows, so Shortlist's are still
+        // there. The table is dropped once it's empty, and sites that started on Craft 5 never had it.
+        if ($this->db->columnExists('{{%content}}', 'elementId') && $this->db->columnExists('{{%content}}', 'title')) {
+            $titles = (new Query())
+                ->select(['title'])
+                ->from('{{%content}}')
+                ->where(['elementId' => $list->id])
+                ->andWhere(['not', ['title' => [null, '']]])
+                ->column();
+        }
+
+        // Lists need a title to be saved, so fall back to the list type's name, as new lists do
+        $title = $titles[0] ?? Wishlist::$plugin->getListTypes()->getDefaultListType()->name;
+
+        $this->update(Table::ELEMENTS_SITES, ['title' => $title], $missingTitle);
     }
 
     private function _migrateItems(): void
