@@ -30,7 +30,7 @@ Use the **List Type** setting to count a single list type, such as a separate Fa
 
 ### Most Saved Items
 
-**Most Saved Items** ranks elements by how many lists they've been saved to, with the most saved first. Each row shows the element and its number of saves, and you can click the element to open it.
+**Most Saved Items** ranks elements by how many lists they've been saved to, with the most saved first. Each row shows the element and its number of saves, and you can click the element to open it. Elements you don't have permission to view, or that don't have an edit page of their own, aren't linked.
 
 For the coursework example, set **Element Type** to **Entries** and **Date Range** to **Last 90 days** to see which lessons students have saved this term. The widget offers the element types that have been saved to a list at least once.
 

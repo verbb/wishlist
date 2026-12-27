@@ -9,7 +9,7 @@
         <tbody>
             {% for row in rows %}
                 <tr>
-                    <td>{{ elementChip(row.element) }}</td>
+                    <td>{{ elementChip(row.element, { hyperlink: true }) }}</td>
                     <td class="rightalign">{{ row.saves | number }}</td>
                 </tr>
             {% endfor %}
