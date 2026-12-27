@@ -109,7 +109,9 @@
                     elementTypePluralName: '{{ elementInstance.pluralDisplayName()|e("js") }}',
                     context: '{{ context }}',
                     storageKey: 'elementindex.{{ elementType|e("js") }}',
-                    criteria: { id: {{ itemIds | json_encode | raw }} },
+                    {# Filtering by ID replaces `id`, so `listId` keeps other lists' items out. Keep the IDs too, because they change
+                        with the list's items, which stops Craft from showing out-of-date rows from its cache. #}
+                    criteria: { id: {{ itemIds | json_encode | raw }}, listId: {{ list.canonicalId }} },
                     toolbarSelector: '.element-toolbar',
                     canHaveDrafts: false,
                     // The table is inside the list's own form, which inline fields would be submitted with
