@@ -4,6 +4,7 @@
 
 ### Added
 - Added the ability to use an item’s options as a unique identifier in Feed Me feeds, so the same element can be imported more than once with different options.
+- Added an error to the Feed Me log when a list is imported without an owner.
 
 ### Changed
 - Improved the performance of loading list items for users, and for older items saved without a site.

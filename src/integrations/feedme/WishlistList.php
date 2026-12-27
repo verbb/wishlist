@@ -13,6 +13,7 @@ use Exception;
 use Cake\Utility\Hash;
 use craft\feedme\base\Element;
 use craft\feedme\helpers\BaseHelper;
+use craft\feedme\Plugin as FeedMe;
 
 /**
  * Imports Wishlist lists with Feed Me. Each feed targets one list type, chosen as the feed's element group.
@@ -92,6 +93,20 @@ class WishlistList extends Element
         $this->element->reference = Wishlist::$plugin->getLists()->generateReferenceNumber();
 
         return $this->element;
+    }
+
+    public function save($element, $settings): bool
+    {
+        if (!parent::save($element, $settings)) {
+            return false;
+        }
+
+        // A list without an owner is purged like a guest's, which is easy to miss when the import reports success
+        if (!$element->userId) {
+            FeedMe::error('List `#{id}` was saved without an owner. Wishlist treats it as a guest’s list, so it can be deleted with its items. Give it an owner to keep it.', ['id' => $element->id]);
+        }
+
+        return true;
     }
 
 
