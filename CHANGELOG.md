@@ -48,6 +48,7 @@
 - Fixed the `title` parameter being ignored by item queries and the `wishlistItems` GraphQL query. It now matches the linked element’s title.
 - Fixed an SQL error when calling `exists()` on an item query sorted by `title`.
 - Fixed GraphQL errors for Date, Checkboxes and Multi-select fields when querying lists or items whose list type doesn’t have the field.
+- Fixed GraphQL queries for lists and items returning errors when the `gqlTypePrefix` config setting is set.
 - Fixed front-end forms that post to a Wishlist action URL without a `redirect` running the action a second time and showing an error after it succeeded.
 - Fixed removing an item that was saved with options failing when the options aren’t included in the request.
 - Fixed an empty list being left behind when adding or toggling an item with `newList` fails.

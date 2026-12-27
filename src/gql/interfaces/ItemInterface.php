@@ -32,9 +32,8 @@ class ItemInterface extends Element
             'name' => static::getName(),
             'fields' => self::class . '::getFieldDefinitions',
             'description' => 'This is the interface implemented by all items.',
-            'resolveType' => function(Item $value) {
-                return $value->getGqlTypeName();
-            },
+            // Craft's method adds the `gqlTypePrefix` setting to the name, as it's part of the name the type is registered with
+            'resolveType' => self::class . '::resolveElementTypeName',
         ]));
 
         ItemGenerator::generateTypes();

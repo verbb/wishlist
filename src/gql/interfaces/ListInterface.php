@@ -1,7 +1,6 @@
 <?php
 namespace verbb\wishlist\gql\interfaces;
 
-use verbb\wishlist\elements\ListElement;
 use verbb\wishlist\gql\types\generators\ListGenerator;
 use verbb\wishlist\gql\arguments\ItemArguments;
 use verbb\wishlist\gql\resolvers\ItemResolver;
@@ -33,9 +32,8 @@ class ListInterface extends Element
             'name' => static::getName(),
             'fields' => self::class . '::getFieldDefinitions',
             'description' => 'This is the interface implemented by all lists.',
-            'resolveType' => function(ListElement $value) {
-                return $value->getGqlTypeName();
-            },
+            // Craft's method adds the `gqlTypePrefix` setting to the name, as it's part of the name the type is registered with
+            'resolveType' => self::class . '::resolveElementTypeName',
         ]));
 
         ListGenerator::generateTypes();
