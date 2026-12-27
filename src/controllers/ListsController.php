@@ -1236,6 +1236,14 @@ class ListsController extends BaseController
 
     private function _setListFromPost(bool $allowUserAssignment = true, bool $enforceEnabledState = false): ListElement
     {
+        // Craft only reads field values from the request body, but the front end can also create and update lists from a
+        // link. Move the link's values to the body, so they're handled in the same way as a form's.
+        $linkFields = $this->request->getQueryParam('fields');
+
+        if ($linkFields !== null && $this->request->getIsSiteRequest() && $this->request->getBodyParam('fields') === null) {
+            $this->request->setBodyParams(array_merge($this->request->getBodyParams(), ['fields' => $linkFields]));
+        }
+
         $listId = $this->request->getParam('listId');
 
         if ($listId) {
