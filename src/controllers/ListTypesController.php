@@ -81,7 +81,7 @@ class ListTypesController extends Controller
         return $this->renderTemplate('wishlist/list-types/_edit', $variables);
     }
 
-    public function actionSaveListType(): void
+    public function actionSaveListType(): ?Response
     {
         $this->requirePostRequest();
 
@@ -113,15 +113,19 @@ class ListTypesController extends Controller
         // Save it
         if (Wishlist::$plugin->getListTypes()->saveListType($listType)) {
             Craft::$app->getSession()->setNotice(Craft::t('wishlist', 'List type saved.'));
-            $this->redirectToPostedUrl($listType);
-        } else {
-            Craft::$app->getSession()->setError(Craft::t('wishlist', 'Couldn’t save list type.'));
+
+            // Without a response to return, Craft would render the edit page as well, which uses up the notice
+            return $this->redirectToPostedUrl($listType);
         }
+
+        Craft::$app->getSession()->setError(Craft::t('wishlist', 'Couldn’t save list type.'));
 
         // Send the listType back to the template
         Craft::$app->getUrlManager()->setRouteParams([
             'listType' => $listType,
         ]);
+
+        return null;
     }
 
     public function actionDeleteListType(): Response
