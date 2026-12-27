@@ -160,6 +160,13 @@ class MigrateShortlist extends Migration
                 ->orderBy(['sites.primary' => SORT_DESC, 'sites.sortOrder' => SORT_ASC])
                 ->scalar() ?: null;
 
+            // Item queries read the date from this record, so keep it in step with the element, which has the original date
+            $item->dateCreated = (new Query())
+                ->select(['dateCreated'])
+                ->from(Table::ELEMENTS)
+                ->where(['id' => $shortlistItem['id']])
+                ->scalar() ?: null;
+
             $item->elementClass = $elementClass;
             $item->options = Json::encode([]);
             $item->optionsSignature = md5(Json::encode([]));
