@@ -17,6 +17,7 @@ use craft\elements\Asset;
 use craft\elements\Entry;
 use craft\elements\User;
 use craft\elements\db\ElementQuery;
+use craft\enums\CmsEdition;
 use craft\errors\InvalidElementException;
 use craft\events\PopulateElementEvent;
 use craft\fields\data\MultiOptionsFieldData;
@@ -1386,19 +1387,32 @@ class ListsController extends BaseController
         $subject = Wishlist::$plugin->getTemplates()->renderSandboxedString($systemMessage->subject, $variables);
         $textBody = Wishlist::$plugin->getTemplates()->renderSandboxedString($bodyTemplate, $variables);
 
-        // Use custom template if configured, otherwise fall back to Craft's default
+        // Use custom template if configured, otherwise fall back to the one Craft uses for its own emails
+        $craftVariables = [];
+
         if ($settings->templateEmail) {
             $template = $settings->templateEmail;
             $templateMode = View::TEMPLATE_MODE_SITE;
         } else {
-            $template = '_special/email';
-            $templateMode = View::TEMPLATE_MODE_CP;
+            $craftTemplate = $this->_getCraftEmailTemplate();
+            $template = $craftTemplate ?: '_special/email';
+            $templateMode = $craftTemplate ? View::TEMPLATE_MODE_SITE : View::TEMPLATE_MODE_CP;
+
+            // That template is shared with Craft's emails, so give it the variables Craft does
+            $mailSettings = App::mailSettings();
+            $craftVariables = [
+                'emailKey' => $key,
+                'fromEmail' => App::parseEnv($mailSettings->fromEmail),
+                'replyToEmail' => App::parseEnv($mailSettings->replyToEmail),
+                'fromName' => App::parseEnv($mailSettings->fromName),
+                'user' => $variables['recipient'],
+            ];
         }
 
         $htmlBody = null;
 
         try {
-            $templateVariables = array_merge($variables, [
+            $templateVariables = array_merge($variables, $craftVariables, [
                 'language' => $language,
             ]);
 
@@ -1430,5 +1444,20 @@ class ListsController extends BaseController
         }
 
         return $message;
+    }
+
+    private function _getCraftEmailTemplate(): ?string
+    {
+        // Craft only applies its HTML Email Template to messages it renders itself, so look it up the same way
+        if (Craft::$app->edition->value < CmsEdition::Pro->value) {
+            return null;
+        }
+
+        $mailer = Craft::$app->getMailer();
+
+        // Overrides for each site were added in Craft 5.6
+        $siteTemplate = $mailer->siteOverrides[Craft::$app->getSites()->getCurrentSite()->uid]['template'] ?? null;
+
+        return $siteTemplate !== null ? App::parseEnv($siteTemplate) : $mailer->template;
     }
 }

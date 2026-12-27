@@ -222,7 +222,7 @@ Sets the paper orientation for the PDF.
 
 **Type:** `string|null` · **Default:** `null`
 
-The template Wishlist will use for HTML emails.
+The template Wishlist will use for HTML emails. When this is blank, Wishlist uses the **HTML Email Template** from Craft’s email settings, or Craft’s built-in layout if that’s blank too.
 :::
 
 
