@@ -137,10 +137,12 @@ class ItemsController extends BaseController
         }
 
         // Store the chosen element's class and site like front-end items do, so the item can resolve its element and
-        // front-end "in list" checks match it. Prefer the item's current element site, then any site the element is on.
+        // front-end "in list" checks match it. Prefer the item's current element site, then the site it was chosen from in
+        // the picker, then any site the element is on.
         if ($elementId) {
             $elementsService = Craft::$app->getElements();
-            $siteId = $item->elementSiteId ?? Craft::$app->getSites()->getCurrentSite()->id;
+            $chosenSiteId = (int)($this->request->getBodyParam('elementSiteId')[$elementType] ?? null) ?: null;
+            $siteId = $item->elementSiteId ?? $chosenSiteId ?? Craft::$app->getSites()->getCurrentSite()->id;
             $element = $elementsService->getElementById($item->elementId, null, $siteId) ?? $elementsService->getElementById($item->elementId, null, '*');
 
             if ($element) {

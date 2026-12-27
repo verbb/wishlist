@@ -120,6 +120,15 @@
                         showSiteMenu: true,
                         errors: item ? item.getErrors('elementId'),
                     }) }}
+
+                    {# Craft's element select only posts the element's ID, so post the site it was chosen from as well #}
+                    {{ hiddenInput('elementSiteId[' ~ elementTypeId ~ ']', itemElementType == elementTypeId ? item.elementSiteId, { id: elementTypeId ~ '-site' }) }}
+
+                    {% js %}
+                        $('#{{ elementTypeId }}').data('elementSelect').on('selectElements', function(e) {
+                            $('#{{ elementTypeId }}-site').val(e.elements[0].siteId);
+                        });
+                    {% endjs %}
                 </div>
             </div>
         {% endfor %}
