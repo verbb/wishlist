@@ -23,6 +23,8 @@ Wishlist limits uncached generation to five renders per authenticated user or gu
 
 These protections use Craft’s configured cache and mutex components. Multi-node installations must use shared persistent implementations for both components so render limits and cached output apply across every node.
 
+Some caches can’t store a large value, such as Memcached with its default limit of 1 MB. A PDF that’s too large for the cache is still sent, but it’s generated again for each request, and each one counts towards the limits above.
+
 ## Additional Parameters
 You may find the additional parameters useful, especially during testing and development of these templates. Simply use one of the following values to append to the URL produced above.
 

@@ -337,22 +337,23 @@ class Pdf extends Component
 
     private function _cacheOutput(string $cacheKey, int $listId, string $output): void
     {
-        $cached = ['output' => $output];
-
+        // The render has already been counted towards the limits, and the cache only saves doing it again. Some caches can't
+        // store a large PDF, such as Memcached with its default limit of 1 MB, so carry on without it.
         try {
-            $cache = Craft::$app->getCache();
-            $saved = $cache->set($cacheKey, $cached, self::RENDER_CACHE_DURATION, new TagDependency([
+            $saved = Craft::$app->getCache()->set($cacheKey, ['output' => $output], self::RENDER_CACHE_DURATION, new TagDependency([
                 'tags' => self::RENDER_CACHE_TAG_PREFIX . $listId,
             ]));
 
-            if (!$saved || $cache->get($cacheKey) !== $cached) {
-                $this->_rejectRender(1);
+            if ($saved) {
+                return;
             }
-        } catch (TooManyRequestsHttpException $e) {
-            throw $e;
-        } catch (Throwable) {
-            $this->_rejectRender(1);
+
+            $reason = 'The cache refused it.';
+        } catch (Throwable $e) {
+            $reason = $e->getMessage();
         }
+
+        Craft::warning('Unable to cache the Wishlist PDF for list ' . $listId . ' (' . strlen($output) . ' bytes): ' . $reason, __METHOD__);
     }
 
     private function _consumeRenderRateLimits(ListElement $list): ?int
