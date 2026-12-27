@@ -34,6 +34,7 @@
 - Fixed an error when duplicating a list from the front end if an event listener prevents the list or one of its items from being saved.
 - Fixed the `action` value in JSON responses being incorrect when adding, toggling or removing items, or creating a list.
 - Fixed the Wishlist Usage widget counting unsaved control panel changes to lists and items as extra lists and saved items.
+- Fixed the Most Saved Items widget and `craft.wishlist.mostSaved()` leaving out or undercounting elements with items saved in the control panel before 3.2.0, or from Matrix blocks before Craft 5.
 
 ## 3.2.0 - 2026-12-19
 

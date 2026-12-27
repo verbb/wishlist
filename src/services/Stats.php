@@ -90,11 +90,11 @@ class Stats extends Component
         $rows = $this->_itemQuery($criteria)
             ->select([
                 'elementId' => 'items.elementId',
-                'elementType' => 'items.elementClass',
+                'elementType' => 'savedElements.type',
                 'saves' => new Expression('COUNT(DISTINCT [[items.listId]])'),
                 'lastSaved' => new Expression('MAX([[items.dateCreated]])'),
             ])
-            ->groupBy(['items.elementId', 'items.elementClass'])
+            ->groupBy(['items.elementId', 'savedElements.type'])
             // Break ties with the most recently saved element, then the ID so results are stable between requests
             ->orderBy([
                 'saves' => SORT_DESC,
@@ -232,7 +232,9 @@ class Stats extends Component
             ]);
 
         if (isset($criteria['elementType'])) {
-            $query->andWhere(['items.elementClass' => $criteria['elementType']]);
+            // Use the saved element's own type. The class stored on an item can be missing or out of date, such as for
+            // items added in the control panel before 3.2.0.
+            $query->andWhere(['savedElements.type' => $criteria['elementType']]);
         }
 
         if (isset($criteria['siteId'])) {
