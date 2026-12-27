@@ -351,9 +351,23 @@ class BaseController extends Controller
         // These actions look for a list and an item before saving new ones, so a second request has to wait for the first.
         // PHP's own session files already make it wait, but sessions stored in the database or Redis don't.
         try {
+            // An action run from inside another one can't take the lock again, but the outer lock covers it, so don't log that.
+            $isNested = $mutex?->isAcquired($mutexKey) ?? false;
             $hasLock = $mutex?->acquire($mutexKey, self::USER_STORAGE_MUTEX_TIMEOUT) ?? false;
-        } catch (Throwable) {
+
+            if (!$hasLock && !$isNested) {
+                Wishlist::warning('Unable to get the storage lock for user {userId} within {timeout} seconds. Overlapping requests may save duplicate lists or items.', [
+                    'userId' => $userId,
+                    'timeout' => self::USER_STORAGE_MUTEX_TIMEOUT,
+                ]);
+            }
+        } catch (Throwable $e) {
             $hasLock = false;
+
+            Wishlist::warning('Unable to get the storage lock for user {userId}. Overlapping requests may save duplicate lists or items. {message}', [
+                'userId' => $userId,
+                'message' => $e->getMessage(),
+            ]);
         }
 
         // Unlike the guest lock, this one doesn't protect a limit. If it can't be had, carry on without it, as losing the
@@ -366,8 +380,12 @@ class BaseController extends Controller
             if ($hasLock) {
                 try {
                     $mutex->release($mutexKey);
-                } catch (Throwable) {
+                } catch (Throwable $e) {
                     // The completed request must retain its result if lock cleanup is unavailable.
+                    Wishlist::warning('Unable to release the storage lock for user {userId}. {message}', [
+                        'userId' => $userId,
+                        'message' => $e->getMessage(),
+                    ]);
                 }
             }
         }
