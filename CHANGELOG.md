@@ -14,7 +14,7 @@
 - Improved the performance of purging inactive lists on sites with many customer lists.
 - Improved the performance of GraphQL item queries for elements that have been saved many times.
 - The Shortlist migration page now says that custom field values aren’t migrated.
-- Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
+- Updated Plugin Kit to 2.6.2 and the frontend build toolchain to Vite 8.4.6.
 
 ### Fixed
 - Fixed add and toggle links not working for elements on a site in a sub-folder, when `omitScriptNameInUrls` is enabled. Add, toggle and remove links now run on the current site, so a relative `redirect` shouldn’t include the site’s sub-folder.
