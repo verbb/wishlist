@@ -92,8 +92,9 @@ class WishlistItem extends Element
 
     public function setModel($settings): ElementInterface
     {
+        // Items aren't localized, so they can only be saved in the primary site, which is the default for a new element.
+        // The feed's Target Site is where linked elements are found, and it's stored on the item as `elementSiteId`.
         $this->element = new Item();
-        $this->element->siteId = FeedMeHelper::getSiteId($settings);
 
         // An item gets its field layout from its list, which isn't known yet when Feed Me parses the custom fields
         // chosen as unique identifiers. Every list in the feed is of this type, so the layout is the same.

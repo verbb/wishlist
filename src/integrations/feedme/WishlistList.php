@@ -71,11 +71,11 @@ class WishlistList extends Element
 
         // Match what a list created on the front end starts with, so lists imported without a
         // title or reference still behave like any other list. Mapped values replace these.
+        // Lists aren't localized, so they stay in the primary site, whatever the feed's Target Site is.
         $this->element = new ListElement();
         $this->element->typeId = $listTypeId;
         $this->element->title = $listType?->name;
         $this->element->reference = Wishlist::$plugin->getLists()->generateReferenceNumber();
-        $this->element->siteId = FeedMeHelper::getSiteId($settings);
 
         return $this->element;
     }
