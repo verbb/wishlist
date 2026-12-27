@@ -24,3 +24,5 @@ See the [Template Guide](docs:template-guides/add-to-cart).
 A default List Type named `Wishlist` is created for you when you install the plugin. You're free to rename or change this, but It's important to always have a default List Type set so that new list creators will be using the nominated default information.
 
 It's also in List Types where you can set any custom fields for both lists and list items. These custom fields can be populated by users when adding or creating lists, for any additional information you require for your use-cases.
+
+If you mark one of these fields as required, it's only enforced when someone edits an enabled list or item in a control panel slideout, or edits an enabled list inline on the **Lists** page. Front-end forms and the control panel's own list and item edit pages can still save it empty, so add the `required` attribute to the inputs in your own forms to have the visitor's browser ask for a value.

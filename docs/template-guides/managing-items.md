@@ -42,6 +42,10 @@ The following examples demonstrate a common use-case for Wishlist, where you'll 
 :::
 
 
+The fields you can pass are the custom fields in the list type's item field layout. If you delete one of those fields, take it out of your forms as well, because a form that still sends it shows an error.
+
+Item forms save each value as it's sent, which matters for JSON and Assets fields. For a JSON field, send each part as its own input, such as `fields[details][size]`, because a string of JSON is saved as text. An Assets field can't take a file upload from an item form. To let someone attach a file, add the Assets field to the list instead and use the [Add List](docs:template-guides/managing-lists) form, with `enctype="multipart/form-data"` on the `<form>` tag.
+
 ## Remove Item
 
 ::: code

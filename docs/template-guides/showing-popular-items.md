@@ -49,6 +49,16 @@ Visitors see up to five courses, most saved first, each with its number of saves
 
 The example asks Wishlist for 20 results and the entry query trims them to 5. Your element query leaves out disabled entries and entries from other sections, so asking for a few extra makes sure you still have enough to show. Without a `limit`, `mostSaved()` returns 10 results.
 
+`mostSaved()` counts the saved items again each time it runs, whatever the `limit`, which can slow a page down on a site with tens of thousands of them. Put the whole example inside a `{% cache %}` tag to keep the finished panel for a while instead.
+
+```twig
+{% cache globally using key 'most-saved-courses' for 1 hour %}
+    {# The Most Saved Courses example goes here #}
+{% endcache %}
+```
+
+Every page on the same site that shows the panel then shares one copy, and its figures can be up to an hour old.
+
 To rank recent saves, add `since` with a date or a relative date string. This lists the products saved most over the last 30 days, using Commerce's product query.
 
 ```twig

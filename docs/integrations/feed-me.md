@@ -9,10 +9,10 @@ Users must exist before you import their lists, because both element types link 
 A **Wishlist List** feed creates one list per row. You can map the following, along with any custom fields in the list type's list field layout.
 
 - **Title**. If you don't map it, the list is named after its list type, the same as a list created on the front end.
-- **Reference**. The list's reference is used in share and PDF links. Import it to keep those links working after a move, or leave it unmapped to create a new one.
+- **Reference**. The list's reference is used in share and PDF links. Import it to keep those links working after a move, or leave it unmapped to create a new one. A reference can be up to 10 characters long, and a row with a longer one isn't imported, so shorten them in the feed first and keep each one different.
 - **Owner**. Match users by email, ID, username, full name or a custom field on the user field layout. When a value is blank or doesn't match anyone, the list is given to the **Default Owner** you choose. Without a **Default Owner**, a new list is imported as a guest's list, and guest lists are [deleted with their items](docs:feature-tour/lists) after a day by default.
 - **Default List**. Whether this is the owner's default list of this type.
-- **Date Created** and **Enabled**.
+- **Date Created** and **Enabled**. The date is only used when the feed creates a list, and a list that already exists keeps its original date.
 
 To re-run a list feed without creating duplicates, choose **Reference** as the unique identifier. If each person only ever has one list of this type, **Owner** works as well. Leave **Default Owner** empty when you do this, so a row whose owner isn't found is skipped. Otherwise, all of those rows update the same list.
 
@@ -30,7 +30,7 @@ Matching by owner means a single feed of items can rebuild everyone's wishlist w
 
 The **Element** field is the element being saved, such as an entry or a Commerce product. Choose its element type, then how the feed's value is matched. You can match by ID, title, slug, URI, SKU (when Commerce is installed), or a custom field.
 
-You can also map the item's **Options** as a JSON object, such as `{"size":"9"}`, along with **Date Created**, **Enabled** and any custom fields in the list type's item field layout.
+You can also map the item's **Options** as a JSON object, such as `{"size":"9"}`, along with **Date Created**, **Enabled** and any custom fields in the list type's item field layout. As with lists, the date is only used for new items.
 
 To re-run an item feed without creating duplicates, choose both **List** and **Element** as unique identifiers.
 
