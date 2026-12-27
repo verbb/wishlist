@@ -119,11 +119,21 @@ class ItemsController extends BaseController
 
         // Element is a little special to cater for multiple types
         $elementType = $this->request->getParam('elementType');
-        $item->elementId = $this->request->getParam('elementId')[$elementType][0] ?? null;
+        $elementId = $this->request->getParam('elementId')[$elementType][0] ?? null;
+
+        // The page can't show an element whose type is no longer supported, or that no longer loads for the item. Its
+        // Element field is empty either way, so only treat an empty field as cleared when the page could show the element.
+        $element = $item->getElement();
+        $canShowElement = $element && in_array($element::class, Wishlist::$plugin->getItems()->getSupportedElementTypes(), true);
+
+        if ($elementId || $canShowElement) {
+            $item->elementId = $elementId;
+            $item->setElement(null);
+        }
 
         // Store the chosen element's class and site like front-end items do, so the item can resolve its element and
         // front-end "in list" checks match it. Prefer the item's current element site, then any site the element is on.
-        if ($item->elementId) {
+        if ($elementId) {
             $elementsService = Craft::$app->getElements();
             $siteId = $item->elementSiteId ?? Craft::$app->getSites()->getCurrentSite()->id;
             $element = $elementsService->getElementById($item->elementId, null, $siteId) ?? $elementsService->getElementById($item->elementId, null, '*');
