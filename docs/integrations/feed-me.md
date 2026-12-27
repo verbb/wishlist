@@ -32,6 +32,8 @@ You can also map the item's **Options** as a JSON object, such as `{"size":"9"}`
 
 To re-run an item feed without creating duplicates, choose both **List** and **Element** as unique identifiers.
 
+A list can hold the same element more than once with different options, such as a shirt in two sizes. If your feed has rows like that, choose **Options** as a unique identifier along with **List** and **Element**. Otherwise the second row matches the item from the first, and either replaces its options or is skipped. With **Options** chosen, a row whose options have changed since the last run adds a new item, and the earlier one stays in the list.
+
 ## An Example Migration
 Say you're moving a Commerce store to a new site. On the old site, export the lists and the items as two JSON files. The list export has one entry per list.
 
@@ -61,7 +63,7 @@ The item export has one entry per item, with the reference of the list it belong
 
 Create a **Wishlist List** feed from the first file, with `lists` as the primary element. Map **Reference**, **Title**, **Owner** (matched by email) and **Date Created**, and choose **Reference** as the unique identifier.
 
-Then create a **Wishlist Item** feed from the second file, with `items` as the primary element. Map **List** to `list`, matched by **Reference**. Map **Element** to `sku`, with the element type set to **Variant** and matched by **SKU**, and map **Options** to `options`. Choose **List** and **Element** as the unique identifiers.
+Then create a **Wishlist Item** feed from the second file, with `items` as the primary element. Map **List** to `list`, matched by **Reference**. Map **Element** to `sku`, with the element type set to **Variant** and matched by **SKU**, and map **Options** to `options`. Choose **List**, **Element** and **Options** as the unique identifiers.
 
 Run the list feed first, then the item feed.
 

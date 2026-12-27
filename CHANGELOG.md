@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Added the ability to use an item’s options as a unique identifier in Feed Me feeds, so the same element can be imported more than once with different options.
+
 ### Changed
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 

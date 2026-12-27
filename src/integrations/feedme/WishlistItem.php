@@ -114,6 +114,18 @@ class WishlistItem extends Element
             }
         }
 
+        // The same element can be in a list more than once with different options. When Options is an identifier, match
+        // by signature as adding an item on the front end does, so a row without options matches the item without any.
+        if (!empty($settings['fieldUnique']['options']) && isset($settings['fieldMapping']['options'])) {
+            // Most items have no options, so without a list and an element this would match other people's items
+            if (!isset($data['listId'], $data['elementId'])) {
+                throw new Exception('Options can only be a unique identifier along with List and Element. Choose those as well.');
+            }
+
+            $options = $data['options'] ?? [];
+            $data['options'] = is_array($options) ? Wishlist::$plugin->getItems()->getOptionsSignature($options) : $options;
+        }
+
         return parent::matchExistingElement($data, $settings);
     }
 
