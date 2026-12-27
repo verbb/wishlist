@@ -210,8 +210,9 @@ class BaseController extends Controller
 
         // A form that posts to the action URL itself, such as `getAddItemUrl()`, has no page for Craft to
         // render the error on, so it would fall through to a 404. Send it back to the referring page instead,
-        // as for GET requests. Forms that post to their own page still get the route params.
-        if ($this->request->getIsPost() && $this->_isActionPathRequest()) {
+        // as for GET requests. Forms that post to their own page still get the route params, and so does code that runs
+        // this action from its own action request, such as a Sprig component. It takes a response to mean success.
+        if ($this->request->getIsPost() && $this->_isActionPathRequest() && $this->_isRequestedAction()) {
             return $this->redirect($this->request->referrer);
         }
 
@@ -233,6 +234,11 @@ class BaseController extends Controller
     private function _isActionPathRequest(): bool
     {
         return $this->request->getSegment(1) === Craft::$app->getConfig()->getGeneral()->actionTrigger;
+    }
+
+    private function _isRequestedAction(): bool
+    {
+        return implode('/', $this->request->getActionSegments() ?? []) === $this->action?->getUniqueId();
     }
 
     private function _saveWithGuestLimits(string $resource, ?string $sessionId, int $rateLimit, int $activeLimit, callable $save): bool
