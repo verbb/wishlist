@@ -823,7 +823,7 @@ class ItemsController extends BaseController
             }
 
             if (!$isExistingList || $listFields) {
-                if (!$this->saveListWithGuestLimits($list)) {
+                if (!$this->_saveListForItem($list, $postItem)) {
                     $lists[] = new ItemError('Unable to save list.', ['list' => $list]);
 
                     continue;
@@ -834,6 +834,45 @@ class ItemsController extends BaseController
         }
 
         return $lists;
+    }
+
+    private function _saveListForItem(ListElement $list, array $postItem): bool
+    {
+        if ($this->saveListWithGuestLimits($list)) {
+            return true;
+        }
+
+        // A new list only has values from this request
+        if (!$list->id || !$list->hasErrors()) {
+            return false;
+        }
+
+        $sentAttributes = !empty($postItem['listFields']) ? array_keys($postItem['listFields']) : [];
+
+        if (isset($postItem['listTitle'])) {
+            $sentAttributes[] = 'title';
+        }
+
+        $fieldHandles = array_column($list->getFieldLayout()?->getCustomFields() ?? [], 'handle');
+        $storedAttributes = array_diff(['title', ...$fieldHandles], $sentAttributes);
+
+        // Errors for nested elements start with the handle of the field they're in, such as `details[0].name`
+        $invalidAttributes = array_map(fn(string $attribute) => strtok($attribute, '.['), array_keys($list->getErrors()));
+
+        if (array_diff($invalidAttributes, $storedAttributes)) {
+            return false;
+        }
+
+        // Only values that the list already had are invalid, such as an option that's since been removed from its field.
+        // The visitor just wants to change an item, so save the list in the scenario Craft uses to resave elements, which
+        // skips those rules. Event listeners still run, and can still stop the save.
+        $scenario = $list->getScenario();
+        $list->clearErrors();
+        $list->setScenario(ListElement::SCENARIO_ESSENTIALS);
+        $saved = $this->saveListWithGuestLimits($list);
+        $list->setScenario($scenario);
+
+        return $saved;
     }
 
     private function _enforceItemTargetLimit(array $postItems): void
