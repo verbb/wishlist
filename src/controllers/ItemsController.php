@@ -114,6 +114,8 @@ class ItemsController extends BaseController
             $item->listId = $list->id;
         }
 
+        $previousElementId = $item->elementId;
+
         $item->enabled = (bool)$this->request->getBodyParam('enabled', $item->enabled);
         $item->setFieldValuesFromRequest('fields');
 
@@ -143,6 +145,12 @@ class ItemsController extends BaseController
                 $item->elementClass = $element::class;
                 $item->setElement($element);
             }
+        }
+
+        // An item's title comes from its element, so Craft can't tell when it changes. Mark it as changed, otherwise the
+        // search index keeps the previous element's title and type.
+        if ($item->elementId !== $previousElementId) {
+            $item->setDirtyAttributes(['title']);
         }
 
         if (!Wishlist::$plugin->getItems()->saveElement($item)) {
