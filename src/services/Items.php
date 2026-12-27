@@ -53,11 +53,16 @@ class Items extends Component
         // directly, as a lookup by ID would apply the same trashed-element filter again.
         $query->trashedElement = true;
 
+        $success = true;
+
         foreach ($query->all() as $item) {
-            Craft::$app->getElements()->deleteElement($item);
+            // An event listener can refuse to delete an item. Carry on, so the others are still removed.
+            if (!Craft::$app->getElements()->deleteElement($item)) {
+                $success = false;
+            }
         }
 
-        return true;
+        return $success;
     }
 
     public function createItem(ListElement $list, ElementInterface $element, array $params = []): Item
