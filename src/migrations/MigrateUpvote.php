@@ -59,7 +59,10 @@ class MigrateUpvote extends Migration
         // Add all items to the list
         $votes = Json::decode($history['history']);
 
-        foreach ($votes as $elementId => $vote) {
+        // Votes made with a key are stored as `elementId:key`, and one element can have several. Add each element once.
+        $elementIds = array_unique(array_map('intval', array_keys($votes)));
+
+        foreach ($elementIds as $elementId) {
             // Upvote doesn't record a site, so try the current site first, then any other site the element is on
             $element = Craft::$app->getElements()->getElementById($elementId) ?? Craft::$app->getElements()->getElementById($elementId, null, '*');
 

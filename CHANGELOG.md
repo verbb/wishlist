@@ -65,6 +65,7 @@
 - Fixed lists migrated from Shortlist on Craft 5 losing their title. Lists that have already been migrated are corrected when updating.
 - Fixed items migrated from Shortlist losing the date they were added.
 - Fixed the Upvote migration skipping votes for elements that aren’t on the primary site.
+- Fixed the Upvote migration failing for users with keyed votes.
 
 ## 3.2.0 - 2026-12-19
 
