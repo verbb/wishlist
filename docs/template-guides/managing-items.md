@@ -366,14 +366,14 @@ The values have to be the same type as well. A form sends everything as text, so
 Without this, Wishlist would find _any_ entry in the list, and would remove the first occurence of that entry in the list, which is likely undesired behaviour. Toggling only ever matches the exact options, so without them it adds another item for the entry instead of removing the one with options.
 
 ## Submit with JavaScript (Ajax)
-You can also trigger any of the above actions through JavaScript.
+You can also trigger any of the above actions through JavaScript. Send the request to the current page, as the forms above do, so that it runs on the site your visitor is on.
 
 :::code
 ```js JavaScript
 let $form = document.querySelector('#my-wishlist-form');
 let data = new FormData($form);
 
-fetch('/', {
+fetch(window.location.href, {
     method: 'post',
     body: data,
     headers: {
@@ -392,7 +392,7 @@ let data = $('#my-wishlist-form').serialize();
 
 $.ajax({
     type: 'POST',
-    url: '/',
+    url: window.location.href,
     data: data,
     cache: false,
     dataType: 'json',
@@ -406,12 +406,13 @@ $.ajax({
 ```
 :::
 
-If you're unable to use `FormData` or `serialize()`, or you're constructing the payload for the action yourself, you'll need to provide the CSRF token and the action to perform in your payload.
+If you're unable to use `FormData` or `serialize()`, or you're constructing the payload for the action yourself, you'll need to provide the CSRF token and the action to perform in your payload. Set `elementSiteId` to the current site's ID too, because Wishlist won't add an element from another site unless [`allowCrossSiteElements`](docs:get-started/configuration#allowcrosssiteelements) is on. Send the payload with `$.ajax()` rather than as JSON, because Craft doesn't read `action` from a JSON body.
 
 ```twig
 <script type="text/javascript">
     window.csrfTokenName = "{{ craft.app.config.general.csrfTokenName|e('js') }}";
     window.csrfTokenValue = "{{ craft.app.request.csrfToken|e('js') }}";
+    window.currentSiteId = {{ currentSite.id }};
 </script>
 ```
 
@@ -419,7 +420,7 @@ If you're unable to use `FormData` or `serialize()`, or you're constructing the 
 let data = {
     action: 'wishlist/items/add',
     elementId: 1234,
-    elementSiteId: 1,
+    elementSiteId: currentSiteId,
     fields: {
         myField: 'My Value',
     },
