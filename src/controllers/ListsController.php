@@ -7,6 +7,7 @@ use verbb\wishlist\errors\ItemError;
 use verbb\wishlist\errors\ListError;
 use verbb\wishlist\events\AddLineItemEvent;
 use verbb\wishlist\events\AddToCartEvent;
+use verbb\wishlist\helpers\LineItemHelper;
 use verbb\wishlist\models\Settings;
 
 use Craft;
@@ -532,11 +533,11 @@ class ListsController extends BaseController
 
                 // Check if we should populate using the List/Item custom fields
                 if ($populateListFieldOptions) {
-                    $options = array_merge($options, $list->getFieldValues());
+                    $options = array_merge($options, LineItemHelper::getFieldOptions($list));
                 }
 
                 if ($populateItemFieldOptions) {
-                    $options = array_merge($options, $item->getFieldValues());
+                    $options = array_merge($options, LineItemHelper::getFieldOptions($item));
                 }
 
                 // Ignore zero value qty for multi-add forms https://github.com/craftcms/commerce/issues/330#issuecomment-384533139

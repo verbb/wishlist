@@ -94,6 +94,23 @@ You can even tell Wishlist to use the values in your List or Item custom fields 
 ```
 
 
+Each option is named after its field’s handle, and what it holds depends on the field:
+
+- Text, number and country fields give a single value you can print.
+- Dropdown, radio buttons and button group fields give an array with the `label` and `value` of the chosen option. Checkboxes and multi-select fields give a list of these.
+- Date and time fields give an array with a `date`, which is empty if nothing was chosen.
+- Relation fields give an array of element IDs. Use the `join` filter to print them.
+- Colour, Icon, Money, Link, Table, Matrix, Addresses and Content Block fields give an array, so print the parts you need. JSON fields give the data they hold.
+
+```twig
+{{ lineItem.options.size.label }}
+{{ lineItem.options.extras|column('label')|join(', ') }}
+
+{% if lineItem.options.deliveryDate %}
+    {{ lineItem.options.deliveryDate.date|date }}
+{% endif %}
+```
+
 For even greater flexibility, you can include a few other useful bits of information, such as quantity or line item options. You might even have these saved as custom fields on the Item object.
 
 ```twig
