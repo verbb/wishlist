@@ -61,6 +61,8 @@ The URL examples on this page need the [`allowGetListActions`](docs:get-started/
 ```
 :::
 
+When you change a list's type with `typeId`, send its custom field values in a second request, once the type has changed. Values sent in the same request as the new type can be lost.
+
 
 ## Delete List
 

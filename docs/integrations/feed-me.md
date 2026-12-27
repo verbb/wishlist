@@ -10,11 +10,13 @@ A **Wishlist List** feed creates one list per row. You can map the following, al
 
 - **Title**. If you don't map it, the list is named after its list type, the same as a list created on the front end.
 - **Reference**. The list's reference is used in share and PDF links. Import it to keep those links working after a move, or leave it unmapped to create a new one.
-- **Owner**. Match users by email, ID, username, full name or a custom field on the user field layout. When a value doesn't match anyone, the list is given to the **Default Owner** you choose.
+- **Owner**. Match users by email, ID, username, full name or a custom field on the user field layout. When a value is blank or doesn't match anyone, the list is given to the **Default Owner** you choose. Without a **Default Owner**, a new list is imported as a guest's list, and guest lists are [deleted with their items](docs:feature-tour/lists) after a day by default.
 - **Default List**. Whether this is the owner's default list of this type.
 - **Date Created** and **Enabled**.
 
-To re-run a list feed without creating duplicates, choose **Reference** as the unique identifier. If each person only ever has one list of this type, **Owner** works as well.
+To re-run a list feed without creating duplicates, choose **Reference** as the unique identifier. If each person only ever has one list of this type, **Owner** works as well. Leave **Default Owner** empty when you do this, so a row whose owner isn't found is skipped. Otherwise, all of those rows update the same list.
+
+Don't combine **Owner** with **Title** or a custom field as unique identifiers. A row whose owner isn't found can then overwrite someone else's list.
 
 ## Importing Items
 A **Wishlist Item** feed adds one item per row. Each item needs a list and an element.
@@ -68,7 +70,9 @@ Then create a **Wishlist Item** feed from the second file, with `items` as the p
 Run the list feed first, then the item feed.
 
 ## Rows That Can't Be Imported
-A row is skipped when its list, owner or element can't be found, when its element type isn't supported, or when its options aren't valid JSON. The Feed Me logs show the reason, such as “No list of this type found where `reference` is `x7Hk2pQa9z`.”
+A row in an item feed is skipped when its list, owner or element can't be found, when its element type isn't supported, or when its options aren't valid JSON. The Feed Me logs show the reason, such as “No list of this type found where `reference` is `x7Hk2pQa9z`.”
+
+A row in a list feed is still imported when its owner isn't found, unless **Owner** is the only unique identifier. The logs show an error for each list that's saved without an owner.
 
 When you run a feed from the console, add `--continue-on-error` to carry on past a skipped row. Without it, Feed Me stops at the first one.
 

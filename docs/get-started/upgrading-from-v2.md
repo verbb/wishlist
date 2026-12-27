@@ -28,7 +28,7 @@ In addition, when calling `getUserList()`, you don't need to check if it returns
 </ul>
 ```
 
-You can also pass in any [List](docs:getting-elements/list-queries) query params. For example, getting a list of a specific type, or by its ID.
+You can also pass in any [List](docs:getting-elements/list-queries) query params. For example, getting a list by its ID. To get a list of a specific type, use `listType` rather than `type` or `typeId`.
 
 ```twig
 {% set list = craft.wishlist.getUserList({ listType: 'favourites' }) %}
