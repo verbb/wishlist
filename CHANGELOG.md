@@ -33,6 +33,7 @@
 - Fixed item options in the control panel showing accented characters, emoji and slashes as escape codes.
 - Fixed disabled lists missing from the user’s Wishlist tab in the control panel.
 - Fixed searches finding an item by its previous element’s title after its element was changed in the control panel.
+- Fixed saving a list type that has been deleted, which could remove the default list type and stop project config changes from applying.
 - Fixed list share emails having broken links and stray backslashes when the system message contains HTML, and missing the values of relation, Checkboxes, Multi-select, Dropdown, Radio Buttons and Money fields.
 - Fixed sharing a list by email showing a success message when the email couldn’t be sent, or when an event listener cancelled it.
 - Fixed PDFs attached to share emails being left in Craft’s temp folder.

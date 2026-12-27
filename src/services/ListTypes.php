@@ -223,6 +223,11 @@ class ListTypes extends Component
     public function deleteListTypeById(int $id): bool
     {
         $listType = $this->getListTypeById($id);
+
+        if (!$listType) {
+            return false;
+        }
+
         Craft::$app->getProjectConfig()->remove(self::CONFIG_LISTTYPES_KEY . '.' . $listType->uid);
 
         return true;

@@ -9,6 +9,7 @@ use verbb\wishlist\models\ListType;
 use Craft;
 use craft\web\Controller;
 
+use yii\web\BadRequestHttpException;
 use yii\web\HttpException;
 use yii\web\Response;
 
@@ -84,10 +85,17 @@ class ListTypesController extends Controller
     {
         $this->requirePostRequest();
 
+        $listTypeId = Craft::$app->getRequest()->getParam('listTypeId');
+
+        // The list type may have been deleted since the page was opened. Saving it would write project config without a UID.
+        if ($listTypeId && !Wishlist::$plugin->getListTypes()->getListTypeById($listTypeId)) {
+            throw new BadRequestHttpException("Invalid list type ID: $listTypeId");
+        }
+
         $listType = new ListType();
 
         // Shared attributes
-        $listType->id = Craft::$app->getRequest()->getParam('listTypeId');
+        $listType->id = $listTypeId;
         $listType->name = Craft::$app->getRequest()->getParam('name');
         $listType->handle = Craft::$app->getRequest()->getParam('handle');
         $listType->default = (bool)Craft::$app->getRequest()->getParam('default');
