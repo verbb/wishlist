@@ -70,6 +70,7 @@
 - Fixed an error when duplicating a list from the front end if an event listener prevents the list or one of its items from being saved.
 - Fixed clearing a list saying it worked when an event listener prevented some items from being deleted.
 - Fixed list items losing their entry when a site is deleted and its content is transferred to another site.
+- Fixed list items losing their asset when it’s replaced by moving another file with the same name into its folder and choosing “Replace it”.
 - Fixed the `action` value in JSON responses being incorrect when adding, toggling or removing items, or creating a list.
 - Fixed the Wishlist Usage widget counting unsaved control panel changes to lists and items as extra lists and saved items.
 - Fixed the Most Saved Items widget and `craft.wishlist.mostSaved()` leaving out or undercounting elements with items saved in the control panel before 3.2.0, or from Matrix blocks before Craft 5.

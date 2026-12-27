@@ -14,6 +14,7 @@ use craft\base\NestedElementInterface;
 use craft\db\Query;
 use craft\db\Table;
 use craft\events\DeleteSiteEvent;
+use craft\events\MergeElementsEvent;
 use craft\helpers\ArrayHelper;
 use craft\helpers\Db;
 use craft\helpers\Json;
@@ -210,6 +211,12 @@ class Items extends Component
         }
     }
 
+    public function handleAfterMergeElements(MergeElementsEvent $event): void
+    {
+        // Craft is still in its own transaction. If this throws, Craft undoes the merge and keeps both elements.
+        $this->_moveItemsToElement($event->mergedElementId, $event->prevailingElementId);
+    }
+
 
     // Private Methods
     // =========================================================================
@@ -250,6 +257,51 @@ class Items extends Component
         Db::update('{{%wishlist_items}}', ['elementSiteId' => $toSiteId], $condition, [], false);
 
         Wishlist::$plugin->getLists()->clearSavedElements();
+    }
+
+    private function _moveItemsToElement(int $fromElementId, int $toElementId): void
+    {
+        // An item looks for its element by class and site, so it can only follow to one of the same type that's on its site.
+        // Older items can be missing a site.
+        $query = (new Query())
+            ->select(['items.id'])
+            ->from(['items' => '{{%wishlist_items}}'])
+            ->innerJoin(['fromElement' => Table::ELEMENTS], '[[fromElement.id]] = [[items.elementId]]')
+            ->innerJoin(['toElement' => Table::ELEMENTS], ['and', '[[toElement.type]] = [[fromElement.type]]', ['toElement.id' => $toElementId]])
+            ->where(['items.elementId' => $fromElementId])
+            ->andWhere(['or',
+                ['items.elementSiteId' => null],
+                ['items.elementSiteId' => (new Query())->select(['siteId'])->from(Table::ELEMENTS_SITES)->where(['elementId' => $toElementId])],
+            ]);
+
+        // Leave an item where it is if its list already has the same one for the other element
+        if (!Wishlist::$plugin->getSettings()->allowDuplicates) {
+            $query->andWhere(['not exists', (new Query())
+                ->from(['copies' => '{{%wishlist_items}}'])
+                ->innerJoin(['copyElements' => Table::ELEMENTS], '[[copyElements.id]] = [[copies.id]]')
+                ->where('[[copies.listId]] = [[items.listId]] AND [[copies.optionsSignature]] = [[items.optionsSignature]]')
+                ->andWhere(['or', '[[copies.elementSiteId]] = [[items.elementSiteId]]', ['items.elementSiteId' => null]])
+                ->andWhere([
+                    'copies.elementId' => $toElementId,
+                    'copyElements.dateDeleted' => null,
+                    'copyElements.draftId' => null,
+                ]),
+            ]);
+        }
+
+        $itemIds = $query->column();
+
+        if (!$itemIds) {
+            return;
+        }
+
+        // Keep the dates, as merging lists on login uses them to pick which copy to keep
+        foreach (array_chunk($itemIds, 1000) as $ids) {
+            Db::update('{{%wishlist_items}}', ['elementId' => $toElementId], ['id' => $ids], [], false);
+        }
+
+        Wishlist::$plugin->getLists()->clearSavedElements();
+        Craft::$app->getElements()->invalidateCachesForElementType(Item::class);
     }
 
     private function _getRootOwner(ElementInterface $element): ElementInterface

@@ -90,6 +90,7 @@ class Wishlist extends Plugin
         $this->_registerSessionEventListeners();
         $this->_registerEmailMessages();
         $this->_registerVariables();
+        $this->_registerElementEventListeners();
         $this->_registerElementTypes();
         $this->_registerProjectConfigEventHandlers();
         $this->_registerGarbageCollection();
@@ -236,6 +237,11 @@ class Wishlist extends Plugin
         Event::on(CraftVariable::class, CraftVariable::EVENT_INIT, function(Event $event) {
             $event->sender->set('wishlist', WishlistVariable::class);
         });
+    }
+
+    private function _registerElementEventListeners(): void
+    {
+        Event::on(Elements::class, Elements::EVENT_AFTER_MERGE_ELEMENTS, fn($event) => $this->getItems()->handleAfterMergeElements($event));
     }
 
     private function _registerElementTypes(): void
