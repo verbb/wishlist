@@ -7,7 +7,8 @@ The plugin instance is useful when a template needs something the helpers don't 
 ```twig
 {% set listTypes = craft.wishlist.getPlugin().getListTypes().getAllListTypes() %}
 
-<form method="post" action="{{ actionUrl('wishlist/items/add') }}">
+<form method="post">
+    {{ actionInput('wishlist/items/add') }}
     {{ csrfInput() }}
     {{ hiddenInput('elementId', entry.id) }}
     {{ hiddenInput('elementSiteId', entry.siteId) }}

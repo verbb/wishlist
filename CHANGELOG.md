@@ -6,6 +6,7 @@
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
 ### Fixed
+- Fixed add and toggle links not working for elements on a site in a sub-folder, when `omitScriptNameInUrls` is enabled. Add, toggle and remove links now run on the current site, so a relative `redirect` shouldn’t include the site’s sub-folder.
 - Fixed adding a list to the cart losing quantity when the list has the same product more than once and it’s already in the cart.
 - Fixed adding a list to the cart showing an error page when the list doesn’t exist, such as when the visitor hasn’t saved anything yet.
 - Fixed relation, Matrix, Addresses, Country, JSON and Content Block fields not adding their values properly when populating line item options from list or item fields.
