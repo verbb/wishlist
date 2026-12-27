@@ -152,6 +152,12 @@ class Pdf extends Component
         $oldTemplateMode = $view->getTemplateMode();
         $view->setTemplateMode(View::TEMPLATE_MODE_SITE);
 
+        // Generate any missing image transforms while the template renders. Craft would otherwise give a temporary URL that
+        // redirects to the image, and Dompdf doesn't follow redirects. Craft does the same for its own emails.
+        $generalConfig = Craft::$app->getConfig()->getGeneral();
+        $oldGenerateTransforms = $generalConfig->generateTransformsBeforePageLoad;
+        $generalConfig->generateTransformsBeforePageLoad = true;
+
         try {
             if (!$templatePath || !$view->doesTemplateExist($templatePath)) {
                 throw new Exception('PDF template file does not exist.');
@@ -171,6 +177,7 @@ class Pdf extends Component
                 $html = Craft::t('wishlist', 'An error occurred while generating this PDF.');
             }
         } finally {
+            $generalConfig->generateTransformsBeforePageLoad = $oldGenerateTransforms;
             $view->setTemplateMode($oldTemplateMode);
         }
 

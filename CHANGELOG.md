@@ -45,6 +45,7 @@
 - Fixed sharing a list by email showing a success message when the email couldn’t be sent, or when an event listener cancelled it.
 - Fixed sharing a list by email not accepting email addresses with a non-ASCII domain.
 - Fixed PDFs attached to share emails being left in Craft’s temp folder.
+- Fixed resized images missing from list PDFs the first time they’re used.
 - Fixed large PDFs failing with a “too many requests” error when the cache can’t store them.
 - Fixed `craft.wishlist.getUserList()` causing an error when passed query params such as `orderBy` or `with` and the visitor has no matching list.
 - Fixed `list.hasItem()` and `item.inList()` returning `true` for every item when the list hasn’t been saved yet.
