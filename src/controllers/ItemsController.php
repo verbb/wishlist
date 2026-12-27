@@ -807,7 +807,7 @@ class ItemsController extends BaseController
         return $this->_createItem($list, $element, $postItem);
     }
 
-    private function _getItem(ListElement $list, ElementInterface $element, array $postItem): ?Item
+    private function _getItem(ListElement $list, ElementInterface $element, array $postItem): Item|ItemError|null
     {
         $itemId = $postItem['itemId'] ?? null;
         $fields = $postItem['fields'] ?? [];
@@ -817,7 +817,13 @@ class ItemsController extends BaseController
         if ($itemId) {
             $item = Wishlist::$plugin->getItems()->getItemById($itemId);
 
-            if (!$item || $item->listId !== $list->id || $item->elementId !== $element->id || $item->elementSiteId !== $element->siteId) {
+            // The item may have been removed since the page was loaded. Return an error rather than nothing, otherwise
+            // the action would carry on and use another item for the same element.
+            if (!$item) {
+                return new ItemError('Unable to find item in list.');
+            }
+
+            if ($item->listId !== $list->id || $item->elementId !== $element->id || $item->elementSiteId !== $element->siteId) {
                 throw new HttpException(404, Craft::t('wishlist', 'Unable to find item in list.'));
             }
 
