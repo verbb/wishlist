@@ -16,6 +16,7 @@
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
 - Fixed list share emails having broken links and stray backslashes when the system message contains HTML, and missing the values of relation, Checkboxes, Multi-select, Dropdown, Radio Buttons and Money fields.
+- Fixed sharing a list by email showing a success message when the email couldn’t be sent, or when an event listener cancelled it.
 - Fixed `craft.wishlist.getUserList()` causing an error when passed query params such as `orderBy` or `with` and the visitor has no matching list.
 - Fixed `list.hasItem()` and `item.inList()` returning `true` for every item when the list hasn’t been saved yet.
 - Fixed `list.hasItem()` and `item.inList()` matching unrelated items when the item’s element has been permanently deleted.

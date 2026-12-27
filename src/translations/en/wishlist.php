@@ -164,6 +164,7 @@ return [
   'Shortlist' => 'Shortlist',
   'Shortlist lists migrated.' => 'Shortlist lists migrated.',
   'Show ”Wishlists” Tab for Users' => 'Show ”Wishlists” Tab for Users',
+  'The email couldn’t be sent' => 'The email couldn’t be sent',
   'The element saved to the list, such as an entry or product.' => 'The element saved to the list, such as an entry or product.',
   'The list to add the item to, found by its ID, reference or title, or as the owner’s list of this type.' => 'The list to add the item to, found by its ID, reference or title, or as the owner’s list of this type.',
   'The list’s reference, used in share and PDF links. If not set, a new reference is created.' => 'The list’s reference, used in share and PDF links. If not set, a new reference is created.',

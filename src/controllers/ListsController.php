@@ -722,7 +722,10 @@ class ListsController extends BaseController
                 $mail->attach($pdfPath, ['fileName' => $filename . '.pdf', 'contentType' => 'application/pdf']);
             }
 
-            $mail->send();
+            // Craft logs transport errors and returns `false`, rather than letting the exception through
+            if (!$mail->send()) {
+                throw new Exception(Craft::t('wishlist', 'The email couldn’t be sent'));
+            }
 
             $message = Craft::t('wishlist', 'Sent list share notification to {email}.', ['email' => $recipient->email]);
 
