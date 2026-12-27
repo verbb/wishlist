@@ -1,11 +1,15 @@
 <div id="wishlistInfo">
     <h2>{{ '{name} Wishlist’s' | t('wishlist', { name: user.fullName() }) }}</h2>
 
-    {% set lists = craft.wishlist.lists(false).userId(user.id).editable().all() %}
+    {# Include disabled lists, which are left out by default, and show each list's status. #}
+    {% set lists = craft.wishlist.lists(false).userId(user.id).editable().status(null).all() %}
 
     {% if lists %}
         {% for list in lists %}
-            <h3>{{ list.name }}</h3>
+            <h3>
+                <span class="status {{ list.status }}" role="img" aria-label="{{ list.status | capitalize | t('app') }}"></span>
+                {{ list.name }}
+            </h3>
 
             {# Include disabled items, which `list.getItems()` leaves out, and show each item's status. #}
             {% set items = craft.wishlist.items().listId(list.id).status(null).all() %}
