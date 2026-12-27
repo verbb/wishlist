@@ -86,6 +86,7 @@
 - Fixed Feed Me list feeds failing or saving a blank title when a row has no title. The list type’s name is now used.
 - Fixed Feed Me feeds not finding elements, lists and users when the value to match starts with “and” or “or”.
 - Fixed an error when mapping a Feed Me feed after a custom field in the list type’s field layout has been deleted.
+- Fixed an error when mapping a Feed Me feed for lists with Feed Me 6.6.1 or earlier, including on Craft 5.0 to 5.5.
 - Fixed items created in a console request, such as by a Feed Me import, not being searchable by title.
 - Fixed lists migrated from Shortlist on Craft 5 losing their title. Lists that have already been migrated are corrected when updating.
 - Fixed items migrated from Shortlist losing the date they were added.

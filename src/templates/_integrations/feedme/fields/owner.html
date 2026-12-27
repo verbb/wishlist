@@ -7,12 +7,15 @@
     <div class="element-match">
         <span>{{ 'Data provided for this user is:' | t('feed-me') }}</span>
 
+        {# The same fields as Feed Me's `getRelationFieldMatchOptions()`, which releases before 6.7 don't have #}
+        {% set matchFields = (craft.feedme.getUserLayoutByField() ?? []) | filter(field => craft.feedme.fieldCanBeUniqueId(field)) %}
+
         {% set matchAttributes = [
             { value: 'email', label: 'Email' | t('app') },
             { value: 'id', label: 'ID' | t('app') },
             { value: 'username', label: 'Username' | t('app') },
             { value: 'fullName', label: 'Full Name' | t('app') },
-        ] | merge(craft.feedme.getRelationFieldMatchOptions('craft\\fields\\Users', feed, null)) %}
+        ] | merge(matchFields | map(field => { value: field.handle, label: field.name })) %}
 
         {{ forms.selectField({
             name: 'options[match]',
