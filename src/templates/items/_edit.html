@@ -29,7 +29,7 @@
 
                 {% if item.id %}
                     <li>
-                        <a class="formsubmit" data-param="itemId" data-value="" data-redirect="{{ continueEditingUrl | hash }}">
+                        <a class="formsubmit" data-param="saveAsNew" data-value="1" data-redirect="{{ continueEditingUrl | hash }}">
                             {{ 'Save as a new item' | t('wishlist') }}
                         </a>
                     </li>

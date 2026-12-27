@@ -11,6 +11,9 @@ use verbb\wishlist\models\Settings;
 use Craft;
 use craft\base\ElementInterface;
 use craft\db\Query;
+use craft\elements\db\ElementQueryInterface;
+use craft\errors\InvalidElementException;
+use craft\fields\Matrix;
 
 use yii\base\Exception;
 use yii\web\BadRequestHttpException;
@@ -153,7 +156,13 @@ class ItemsController extends BaseController
             $item->setDirtyAttributes(['title']);
         }
 
-        if (!Wishlist::$plugin->getItems()->saveElement($item)) {
+        if ($item->id && $this->request->getBodyParam('saveAsNew')) {
+            $savedItem = $this->_duplicateItemWithChanges($item);
+        } else {
+            $savedItem = Wishlist::$plugin->getItems()->saveElement($item) ? $item : null;
+        }
+
+        if (!$savedItem) {
             if ($this->request->getAcceptsJson()) {
                 return $this->asJson([
                     'success' => false,
@@ -174,17 +183,17 @@ class ItemsController extends BaseController
         if ($this->request->getAcceptsJson()) {
             return $this->asJson([
                 'success' => true,
-                'id' => $item->id,
-                'title' => $item->title,
-                'status' => $item->getStatus(),
-                'url' => $item->getUrl(),
-                'cpEditUrl' => $item->getCpEditUrl(),
+                'id' => $savedItem->id,
+                'title' => $savedItem->title,
+                'status' => $savedItem->getStatus(),
+                'url' => $savedItem->getUrl(),
+                'cpEditUrl' => $savedItem->getCpEditUrl(),
             ]);
         }
 
         Craft::$app->getSession()->setNotice(Craft::t('app', 'Item saved.'));
 
-        return $this->redirectToPostedUrl($item);
+        return $this->redirectToPostedUrl($savedItem);
     }
 
     public function actionDelete(): ?Response
@@ -567,6 +576,45 @@ class ItemsController extends BaseController
 
     // Private Methods
     // =========================================================================
+
+    private function _duplicateItemWithChanges(Item $item): ?Item
+    {
+        // Duplicating doesn't check custom fields, so validate the item the same way as saving it
+        if (!$item->validate()) {
+            return null;
+        }
+
+        // Duplicating keeps the stored order of Matrix entries, so give them the order they were posted in
+        $this->_setPostedEntryOrder($item);
+
+        try {
+            // Duplicating copies what the form doesn't post, such as options and nested entries shown as cards
+            return Craft::$app->getElements()->duplicateElement($item);
+        } catch (InvalidElementException $e) {
+            // Keep the errors on the original item, so its edit page is shown again with the changes
+            $item->addErrors($e->element->getErrors());
+
+            return null;
+        }
+    }
+
+    private function _setPostedEntryOrder(ElementInterface $element): void
+    {
+        foreach ($element->getFieldLayout()?->getCustomFields() ?? [] as $field) {
+            $value = $element->getFieldValue($field->handle);
+
+            if ($value instanceof ElementInterface) {
+                // Content Block fields can have Matrix fields of their own
+                $this->_setPostedEntryOrder($value);
+            } elseif ($field instanceof Matrix && $value instanceof ElementQueryInterface) {
+                // Only entries that came from the form are already loaded
+                foreach (array_values($value->getCachedResult() ?? []) as $index => $entry) {
+                    $entry->setSortOrder($index + 1);
+                    $this->_setPostedEntryOrder($entry);
+                }
+            }
+        }
+    }
 
     private function _resolvePostItemForBatchNewList(array $postItem, ?int &$batchNewListId): array
     {
