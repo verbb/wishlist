@@ -238,9 +238,10 @@ class Lists extends Component
             // Allow batch processing for large items/lists
             $limit = 200;
             $listCount = 0;
+            $checkUserLists = true;
 
             do {
-                $listIds = $this->_getListsIdsToPurge($limit);
+                $listIds = $this->_getListsIdsToPurge($limit, $checkUserLists);
 
                 // Taken from craft\services\Elements::deleteElement(); Using the method directly
                 // takes too many resources since it retrieves the list before deleting it.
@@ -576,7 +577,7 @@ class Lists extends Component
         return $listType;
     }
 
-    private function _getListsIdsToPurge($limit = null): array
+    private function _getListsIdsToPurge(int $limit, bool &$checkUserLists): array
     {
         /* @var Settings $settings */
         $settings = Wishlist::$plugin->getSettings();
@@ -611,8 +612,12 @@ class Lists extends Component
                 $query->andWhere(['not exists', clone $validItemsQuery]);
             }
 
-            $userIds = $query->column();
+            $userIds = $checkUserLists ? $query->column() : [];
         }
+
+        // A batch that isn't full has the last of the user lists. Old ones that still have items are never purged, so
+        // looking again for each batch of guest lists would check all of those each time.
+        $checkUserLists = count($userIds) >= $limit;
 
         if ($configInterval = ConfigHelper::durationInSeconds($settings->purgeInactiveGuestListsDuration)) {
             $edge = new DateTime();

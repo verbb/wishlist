@@ -10,6 +10,7 @@
 - Improved the performance of the Items and Owner columns when viewing lists in the control panel.
 - Improved the performance of finding a list by its reference on sites with many lists.
 - Improved the performance of adding individual items from a large list to the cart.
+- Improved the performance of purging inactive lists on sites with many customer lists.
 - Improved the performance of GraphQL item queries for elements that have been saved many times.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
