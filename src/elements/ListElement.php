@@ -14,6 +14,7 @@ use craft\base\ElementInterface;
 use craft\db\Query;
 use craft\elements\actions\Delete;
 use craft\elements\db\EagerLoadPlan;
+use craft\elements\db\ElementQueryInterface;
 use craft\elements\User;
 use craft\helpers\ArrayHelper;
 use craft\helpers\Cp;
@@ -183,7 +184,34 @@ class ListElement extends Element
             ];
         }
 
+        if ($handle == 'owner') {
+            $map = [];
+
+            foreach ($sourceElements as $sourceElement) {
+                if ($sourceElement->userId) {
+                    $map[] = ['source' => $sourceElement->id, 'target' => $sourceElement->userId];
+                }
+            }
+
+            return [
+                'elementType' => User::class,
+                'map' => $map,
+                'criteria' => ['status' => null],
+            ];
+        }
+
         return parent::eagerLoadingMap($sourceElements, $handle);
+    }
+
+    protected static function prepElementQueryForTableAttribute(ElementQueryInterface $elementQuery, string $attribute): void
+    {
+        if ($attribute == 'owner') {
+            $elementQuery->andWith('owner');
+        } elseif ($attribute == 'items') {
+            $elementQuery->andWith(['items', ['count' => true]]);
+        } else {
+            parent::prepElementQueryForTableAttribute($elementQuery, $attribute);
+        }
     }
 
 
@@ -202,6 +230,8 @@ class ListElement extends Element
     private ?User $_user = null;
     private ?FieldLayout $_fieldLayout = null;
     private ?array $_items = null;
+    private ?int $_eagerLoadedUserId = null;
+    private ?User $_eagerLoadedUser = null;
 
 
     // Public Methods
@@ -306,6 +336,11 @@ class ListElement extends Element
     {
         if ($handle == 'items') {
             $this->setItems($elements);
+        } elseif ($handle == 'owner') {
+            // Keep the user ID as well, so a deleted user isn't looked up again, and a list given another owner doesn't
+            // keep this one
+            $this->_eagerLoadedUserId = $this->userId;
+            $this->_eagerLoadedUser = $elements[0] ?? null;
         } else {
             parent::setEagerLoadedElements($handle, $elements, $plan);
         }
@@ -369,6 +404,10 @@ class ListElement extends Element
 
         if ($this->userId === null) {
             return null;
+        }
+
+        if ($this->_eagerLoadedUserId === $this->userId) {
+            return $this->_user = $this->_eagerLoadedUser;
         }
 
         return $this->_user = User::find()
@@ -559,7 +598,10 @@ class ListElement extends Element
 
             return '';
         } elseif ($attribute == 'items') {
-            return count($this->getItems());
+            // Drafts don't have their own items, so the index's count doesn't include the list's
+            $count = $this->getIsDerivative() ? null : $this->getEagerLoadedElementCount('items');
+
+            return $count ?? count($this->getItems());
         }
 
         return parent::attributeHtml($attribute);
