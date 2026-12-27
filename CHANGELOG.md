@@ -36,6 +36,7 @@
 - Fixed front-end forms that post to a Wishlist action URL without a `redirect` running the action a second time and showing an error after it succeeded.
 - Fixed removing an item that was saved with options failing when the options aren’t included in the request.
 - Fixed an empty list being left behind when adding or toggling an item with `newList` fails.
+- Fixed JSON fields on items being saved as text, and gaining extra escaping each time the item is saved in the control panel.
 - Fixed an error when saving an item with emoji in its options, for databases that don’t support four-byte characters.
 - Fixed an error when duplicating a list from the front end if an event listener prevents the list or one of its items from being saved.
 - Fixed the `action` value in JSON responses being incorrect when adding, toggling or removing items, or creating a list.

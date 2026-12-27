@@ -418,10 +418,7 @@ class Item extends Element
                 continue;
             }
 
-            $this->setFieldValue($field->handle, $value);
-
-            // Normalize it now in case the system language changes later
-            $this->normalizeFieldValue($field->handle);
+            $this->setFieldValueFromRequest($field->handle, $value);
         }
     }
 
