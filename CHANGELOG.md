@@ -48,6 +48,7 @@
 - Fixed the Most Saved Items widget and `craft.wishlist.mostSaved()` leaving out or undercounting elements with items saved in the control panel before 3.2.0, or from Matrix blocks before Craft 5.
 - Fixed elements in the Most Saved Items widget not linking to their edit pages.
 - Fixed `since` dates passed to `craft.wishlist.mostSaved()` and `craft.wishlist.saveCount()` being read as UTC instead of the site’s time zone.
+- Fixed an error when a Feed Me feed for items used a custom field as a unique identifier.
 
 ## 3.2.0 - 2026-12-19
 

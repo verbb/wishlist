@@ -95,6 +95,10 @@ class WishlistItem extends Element
         $this->element = new Item();
         $this->element->siteId = FeedMeHelper::getSiteId($settings);
 
+        // An item gets its field layout from its list, which isn't known yet when Feed Me parses the custom fields
+        // chosen as unique identifiers. Every list in the feed is of this type, so the layout is the same.
+        $this->element->setListTypeId(FeedMeHelper::getListTypeId($settings, Item::class));
+
         return $this->element;
     }
 
