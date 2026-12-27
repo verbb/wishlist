@@ -262,6 +262,15 @@ class Lists extends Component
                 // Delete the elements' table rows, which will cascade across all other InnoDB tables
                 Db::delete('{{%elements}}', ['id' => $listIds]);
 
+                // Craft doesn't know about rows that are deleted directly, so clear its element caches here
+                if ($listIds) {
+                    Craft::$app->getElements()->invalidateCachesForElementType(ListElement::class);
+                }
+
+                if ($itemIds) {
+                    Craft::$app->getElements()->invalidateCachesForElementType(Item::class);
+                }
+
                 // The searchindex table is probably MyISAM, though
                 Db::delete('{{%searchindex}}', ['elementId' => $listIds]);
 
@@ -311,6 +320,9 @@ class Lists extends Component
 
     public function consolidateListsToUser(UserElement $user, array $lists = null): bool
     {
+        $listsChanged = false;
+        $itemsChanged = false;
+
         try {
             /* @var Settings $settings */
             $settings = Wishlist::$plugin->getSettings();
@@ -326,7 +338,7 @@ class Lists extends Component
                     ->where(['sessionId' => $sessionId, 'userId' => null])
                     ->column();
 
-                Db::update('{{%wishlist_lists}}', ['userId' => $user->id, 'sessionId' => null], ['sessionId' => $sessionId, 'userId' => null]);
+                $listsChanged = Db::update('{{%wishlist_lists}}', ['userId' => $user->id, 'sessionId' => null], ['sessionId' => $sessionId, 'userId' => null]) > 0;
 
                 foreach ($migratedListIds as $migratedListId) {
                     $this->touchList((int)$migratedListId);
@@ -358,7 +370,11 @@ class Lists extends Component
                         foreach ($userLists as $userList) {
                             // Ensure that we check against the title - they should be the same to merge
                             if ($oldestList->id != $userList->id && $oldestList->title == $userList->title) {
-                                Db::update('{{%wishlist_items}}', ['listId' => $oldestList->id], ['listId' => $userList->id]);
+                                if (Db::update('{{%wishlist_items}}', ['listId' => $oldestList->id], ['listId' => $userList->id])) {
+                                    $itemsChanged = true;
+                                }
+
+                                $listsChanged = true;
                                 $oldestListChanged = true;
 
                                 // Delete the newer list, now the items have been moved off
@@ -412,6 +428,8 @@ class Lists extends Component
                                     $now = new DateTime();
 
                                     Db::update('{{%elements}}', ['dateDeleted' => Db::prepareDateForDb($now)], ['or', ['id' => $duplicateItem['id']], ['canonicalId' => $duplicateItem['id']]]);
+                                    $listsChanged = true;
+                                    $itemsChanged = true;
                                     $oldestListChanged = true;
                                 }
                             }
@@ -425,6 +443,15 @@ class Lists extends Component
             }
         } catch (Throwable $e) {
             Wishlist::error('{e} - {f}: {l}.', ['e' => $e->getMessage(), 'f' => $e->getFile(), 'l' => $e->getLine()]);
+        }
+
+        // Craft doesn't know about rows that are changed directly. Do this after an error too, as some may have changed by then.
+        if ($listsChanged) {
+            Craft::$app->getElements()->invalidateCachesForElementType(ListElement::class);
+        }
+
+        if ($itemsChanged) {
+            Craft::$app->getElements()->invalidateCachesForElementType(Item::class);
         }
 
         $this->clearStoredLists();

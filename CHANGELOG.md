@@ -27,6 +27,7 @@
 - Fixed lists being purged as inactive shortly after their title, status or custom fields were updated.
 - Fixed an error on the Lists page and during garbage collection when a purge duration is set to zero. Zero now means those lists are never purged.
 - Fixed resaving items, such as with the `resave/wishlist-items` command, stopping their lists from being purged as inactive.
+- Fixed the control panel Lists page showing out-of-date lists after inactive lists are purged, or after a guest’s lists are moved or merged when they log in.
 - Fixed items being saved twice, or a second list being created, when a logged-in user’s requests overlap on sites that store sessions in the database.
 - Fixed the items table on a list’s edit page only showing the first 100 items, and not having bulk actions or an export option.
 - Fixed the items table on a list’s edit page showing items from other lists when filtered by ID.

@@ -83,6 +83,9 @@ class ItemsController extends Controller
             }
         } while ($itemElements);
 
+        // Craft doesn't know about rows that are deleted directly, so clear its element caches here
+        Craft::$app->getElements()->invalidateCachesForElementType(Item::class);
+
         return ExitCode::OK;
     }
 }
