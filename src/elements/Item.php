@@ -588,6 +588,18 @@ class Item extends Element
         return parent::attributeHtml($attribute);
     }
 
+    protected function searchKeywords(string $attribute): string
+    {
+        // A new item is given its element after it's created, so its title isn't set. Craft normally indexes a copy
+        // loaded from the database, which has one, but in the console it indexes the item that was just saved. The title can
+        // be an empty string by then, because Craft trims it when it validates the item.
+        if ($attribute === 'title' && ($this->title === null || $this->title === '')) {
+            return (string)$this->getElementTitle();
+        }
+
+        return parent::searchKeywords($attribute);
+    }
+
     private function _getListType(): ?ListType
     {
         // Use the list type from the item query where possible, as loading the list costs a query for every item
