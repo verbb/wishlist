@@ -87,6 +87,11 @@
                     
                     <div class="content-pane" style="margin-top: 24px; box-shadow: none; border: 1px #cdd8e4 solid;">
                         <div class="elements"></div>
+
+                        {# The index looks inside its own container for the count, page buttons, actions and export button. #}
+                        <div class="flex flex-justify">
+                            {% include '_elements/footer' %}
+                        </div>
                     </div>
 
                     <div class="sidebar">
@@ -105,7 +110,9 @@
                     storageKey: 'elementindex.{{ elementType|e("js") }}',
                     criteria: { id: {{ itemIds | json_encode | raw }} },
                     toolbarSelector: '.element-toolbar',
-                    canHaveDrafts: 'false',
+                    canHaveDrafts: false,
+                    // The table is inside the list's own form, which inline fields would be submitted with
+                    inlineEditable: false,
                 });
             {% endjs %}
         {% else %}

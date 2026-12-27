@@ -12,6 +12,7 @@ use craft\base\Element;
 use craft\base\ElementInterface;
 use craft\db\Query;
 use craft\elements\actions\Delete;
+use craft\elements\actions\Duplicate;
 use craft\elements\db\EagerLoadPlan;
 use craft\elements\User;
 use craft\helpers\ArrayHelper;
@@ -73,6 +74,18 @@ class Item extends Element
     public static function gqlTypeNameByContext(mixed $context): string
     {
         return 'Item';
+    }
+
+    public static function actions(string $source): array
+    {
+        $actions = parent::actions($source);
+
+        // Craft's Duplicate action makes a second item for the same element, site and options, so only offer it when lists allow that
+        if (!Wishlist::$plugin->getSettings()->allowDuplicates) {
+            $actions = array_values(array_filter($actions, fn($action) => $action !== Duplicate::class));
+        }
+
+        return $actions;
     }
 
     protected static function defineActions(string $source = null): array

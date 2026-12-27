@@ -14,6 +14,7 @@
 - Fixed an error on the Lists page and during garbage collection when a purge duration is set to zero. Zero now means those lists are never purged.
 - Fixed resaving items, such as with the `resave/wishlist-items` command, stopping their lists from being purged as inactive.
 - Fixed items being saved twice, or a second list being created, when a logged-in user’s requests overlap on sites that store sessions in the database.
+- Fixed the items table on a list’s edit page only showing the first 100 items, and not having bulk actions or an export option.
 - Fixed an item losing its element when it was saved in the control panel and its element type was no longer supported, or its element couldn’t be found.
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
