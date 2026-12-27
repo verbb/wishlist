@@ -12,6 +12,7 @@
 - Improved the performance of adding individual items from a large list to the cart.
 - Improved the performance of purging inactive lists on sites with many customer lists.
 - Improved the performance of GraphQL item queries for elements that have been saved many times.
+- The Shortlist migration page now says that custom field values aren’t migrated.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 
 ### Fixed

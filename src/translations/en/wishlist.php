@@ -51,6 +51,7 @@ return [
   'Create a list for owners who don’t have one' => 'Create a list for owners who don’t have one',
   'Create a List Type' => 'Create a List Type',
   'Create a new list' => 'Create a new list',
+  'Custom field values aren’t migrated.' => 'Custom field values aren’t migrated.',
   'Data provided for this list is:' => 'Data provided for this list is:',
   'Date Created' => 'Date Created',
   'Date Range' => 'Date Range',
