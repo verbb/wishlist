@@ -60,7 +60,8 @@ class MigrateUpvote extends Migration
         $votes = Json::decode($history['history']);
 
         foreach ($votes as $elementId => $vote) {
-            $element = Craft::$app->getElements()->getElementById($elementId);
+            // Upvote doesn't record a site, so try the current site first, then any other site the element is on
+            $element = Craft::$app->getElements()->getElementById($elementId) ?? Craft::$app->getElements()->getElementById($elementId, null, '*');
 
             if (!$element) {
                 $this->stdout("    > Unable to find element $elementId", Console::FG_RED);
