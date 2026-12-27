@@ -10,8 +10,16 @@ use verbb\wishlist\events\AddToCartEvent;
 use verbb\wishlist\models\Settings;
 
 use Craft;
+use craft\base\ElementInterface;
+use craft\behaviors\EventBehavior;
+use craft\elements\Asset;
+use craft\elements\Entry;
 use craft\elements\User;
+use craft\elements\db\ElementQuery;
 use craft\errors\InvalidElementException;
+use craft\events\PopulateElementEvent;
+use craft\fields\data\MultiOptionsFieldData;
+use craft\fields\data\OptionData;
 use craft\helpers\ArrayHelper;
 use craft\helpers\Assets;
 use craft\helpers\Json;
@@ -34,6 +42,8 @@ use yii\web\TooManyRequestsHttpException;
 use DateTimeInterface;
 use Stringable;
 use Throwable;
+
+use Money\Money;
 
 class ListsController extends BaseController
 {
@@ -1005,7 +1015,7 @@ class ListsController extends BaseController
         }
 
         if (($variables['list'] ?? null) instanceof ListElement) {
-            $variables['list'] = $this->_escapeEmailList($variables['list']);
+            $variables['list'] = $this->_escapeEmailElement($variables['list']);
         }
 
         foreach (['fields', 'shareUrl'] as $key) {
@@ -1036,27 +1046,49 @@ class ListsController extends BaseController
         return $escapedUser;
     }
 
-    private function _escapeEmailList(ListElement $list): ListElement
+    private function _escapeEmailElement(ElementInterface $element): ElementInterface
     {
-        $escapedList = clone $list;
-
-        if (is_string($list->title)) {
-            $escapedList->title = $this->_escapeEmailMarkdownValue($list->title);
+        if ($element instanceof User) {
+            return $this->_escapeEmailUser($element);
         }
 
-        foreach ($list->getFieldLayout()?->getCustomFields() ?? [] as $field) {
-            $escapedList->setFieldValue($field->handle, $this->_escapeEmailMarkdownValue($list->getFieldValue($field->handle)));
+        $escapedElement = clone $element;
+
+        if (is_string($element->title)) {
+            $escapedElement->title = $this->_escapeEmailMarkdownValue($element->title);
         }
 
-        return $escapedList;
+        if ($element instanceof Asset && is_string($element->alt)) {
+            $escapedElement->alt = $this->_escapeEmailMarkdownValue($element->alt);
+        }
+
+        // Nested entries have no section, and no authors of their own
+        if ($element instanceof Entry && $element->sectionId) {
+            $escapedElement->setAuthors(array_map(fn(User $author) => $this->_escapeEmailUser($author), $element->getAuthors()));
+        }
+
+        foreach ($element->getFieldLayout()?->getCustomFields() ?? [] as $field) {
+            $escapedElement->setFieldValue($field->handle, $this->_escapeEmailMarkdownValue($element->getFieldValue($field->handle)));
+        }
+
+        return $escapedElement;
     }
 
+    /**
+     * Marks each Markdown character in a value with its placeholder, so the value stays plain text when the message is
+     * processed as Markdown. The character itself is kept, so a message can still compare, split or search the value.
+     * `_processEmailMarkdown()` takes the marks out again. Backslash escapes would only be removed from text that's
+     * processed as Markdown, and would be left behind in HTML tags and attributes.
+     */
     private function _escapeEmailMarkdownValue(mixed $value): mixed
     {
         if (is_string($value)) {
-            $value = preg_replace('/\R/u', ' ', $value);
+            $value = (string)preg_replace('/\R/u', ' ', $value);
+            $placeholders = $this->_getEmailMarkdownPlaceholders();
 
-            return preg_replace('/([\\\\`*_{}\[\]()#+\-.!|~])/u', '\\\\$1', $value);
+            // A dot or hyphen inside a word means nothing to Markdown. Leaving those alone also means an email address in
+            // angle brackets is still recognised and turned into a link.
+            return (string)preg_replace_callback('/[\\\\`*_{}\[\]()#+!|~]|\.(?=\s|$)|(?<!\w)-|-(?!\w)/u', fn(array $match) => $placeholders[$match[0]] . $match[0], $value);
         }
 
         if (is_array($value)) {
@@ -1073,15 +1105,79 @@ class ListsController extends BaseController
             return $escaped;
         }
 
+        if ($value instanceof OptionData) {
+            // The field's own options are trusted, and need their real value to keep their label. Anything else stored
+            // in the field was entered by someone.
+            if (!$value->valid) {
+                $value = clone $value;
+                $value->value = $this->_escapeEmailMarkdownValue($value->value);
+            }
+
+            return $value;
+        }
+
+        if ($value instanceof MultiOptionsFieldData) {
+            $escaped = clone $value;
+            $escaped->exchangeArray(array_map(fn(mixed $option) => $this->_escapeEmailMarkdownValue($option), $value->getArrayCopy()));
+
+            return $escaped;
+        }
+
+        if ($value instanceof ElementQuery) {
+            // Escape related elements as they're loaded, so nothing is queried unless the message uses it. The behavior
+            // carries over to the copy of the query that a template gets.
+            $query = clone $value;
+            $query->attachBehavior('wishlistEmail', new EventBehavior([
+                ElementQuery::EVENT_AFTER_POPULATE_ELEMENT => function(PopulateElementEvent $event) {
+                    $event->element = $this->_escapeEmailElement($event->element);
+                },
+            ]));
+
+            return $query;
+        }
+
         if ($value instanceof Stringable) {
             return $this->_escapeEmailMarkdownValue((string)$value);
         }
 
-        if (is_object($value) && !$value instanceof DateTimeInterface) {
+        if (is_object($value) && !$value instanceof DateTimeInterface && !$value instanceof Money) {
             return null;
         }
 
         return $value;
+    }
+
+    /**
+     * Returns the characters with a meaning in Markdown, and the private use character that stands in for each.
+     *
+     * None of them have a meaning in HTML, so they're safe to put back after a value has been HTML-escaped.
+     */
+    private function _getEmailMarkdownPlaceholders(): array
+    {
+        $placeholders = [];
+
+        foreach (str_split('\\`*_{}[]()#+-.!|~') as $index => $character) {
+            $placeholders[$character] = mb_chr(0x10F700 + $index, 'UTF-8');
+        }
+
+        return $placeholders;
+    }
+
+    private function _processEmailMarkdown(string $body): string
+    {
+        $placeholders = $this->_getEmailMarkdownPlaceholders();
+        $marks = [];
+
+        foreach ($placeholders as $character => $placeholder) {
+            // Only a mark that's still in front of its own character counts. A filter such as `slice` can leave one at the
+            // end of a value, next to the message's own Markdown. `|e('url')` and `|e('html_attr')` encode them.
+            $marks[$placeholder . $character] = $placeholder;
+            $marks[$placeholder] = '';
+            $marks[rawurlencode($placeholder)] = '';
+            $marks[sprintf('&#x%X;', mb_ord($placeholder, 'UTF-8'))] = '';
+        }
+
+        return strtr(Markdown::process(strtr($body, $marks)), array_flip($placeholders));
     }
 
     private function _prepareVariableArray(array &$variables): void
@@ -1278,7 +1374,7 @@ class ListsController extends BaseController
                 // Preserve trusted message formatting while keeping request values plain text.
                 $htmlVariables = $this->_getHtmlEmailVariables($variables);
                 $htmlTextBody = Wishlist::$plugin->getTemplates()->renderSandboxedString($bodyTemplate, $htmlVariables, 'html');
-                $templateVariables['body'] = Template::raw(Markdown::process($htmlTextBody));
+                $templateVariables['body'] = Template::raw($this->_processEmailMarkdown($htmlTextBody));
             }
 
             $htmlBody = $view->renderTemplate($template, $templateVariables, $templateMode);
