@@ -20,8 +20,8 @@ use craft\errors\InvalidElementException;
 use craft\events\PopulateElementEvent;
 use craft\fields\data\MultiOptionsFieldData;
 use craft\fields\data\OptionData;
+use craft\helpers\App;
 use craft\helpers\ArrayHelper;
-use craft\helpers\Assets;
 use craft\helpers\Json;
 use craft\helpers\Template;
 use craft\helpers\UrlHelper;
@@ -713,13 +713,14 @@ class ListsController extends BaseController
                 // Email attachments must remain PDFs even when the request contains format=plain.
                 $pdf = Wishlist::$plugin->getPdf()->renderPdf($list, null, 'pdf');
 
-                $pdfPath = Assets::tempFilePath('pdf');
-                file_put_contents($pdfPath, $pdf);
-
                 $filenameFormat = Wishlist::$plugin->getSettings()->pdfFilenameFormat;
                 $filename = $this->getView()->renderObjectTemplate($filenameFormat, $list);
 
-                $mail->attach($pdfPath, ['fileName' => $filename . '.pdf', 'contentType' => 'application/pdf']);
+                // The mailer encodes the whole PDF in memory
+                App::maxPowerCaptain();
+
+                // Attach the PDF itself rather than a file, so there's nothing to delete once the email is sent
+                $mail->attachContent($pdf, ['fileName' => $filename . '.pdf', 'contentType' => 'application/pdf']);
             }
 
             // Craft logs transport errors and returns `false`, rather than letting the exception through

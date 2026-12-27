@@ -22,6 +22,7 @@
 - Fixed searches finding an item by its previous element’s title after its element was changed in the control panel.
 - Fixed list share emails having broken links and stray backslashes when the system message contains HTML, and missing the values of relation, Checkboxes, Multi-select, Dropdown, Radio Buttons and Money fields.
 - Fixed sharing a list by email showing a success message when the email couldn’t be sent, or when an event listener cancelled it.
+- Fixed PDFs attached to share emails being left in Craft’s temp folder.
 - Fixed `craft.wishlist.getUserList()` causing an error when passed query params such as `orderBy` or `with` and the visitor has no matching list.
 - Fixed `list.hasItem()` and `item.inList()` returning `true` for every item when the list hasn’t been saved yet.
 - Fixed `list.hasItem()` and `item.inList()` matching unrelated items when the item’s element has been permanently deleted.
