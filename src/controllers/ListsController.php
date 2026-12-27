@@ -62,6 +62,7 @@ class ListsController extends BaseController
     private const SHARE_EMAIL_RATE_WINDOW = 900;
     private const SHARE_EMAIL_CACHE_PREFIX = 'wishlist.share-email.';
     private const SHARE_EMAIL_MUTEX_PREFIX = 'wishlist.share-email-lock.';
+    private const CART_MUTEX_TIMEOUT = 5;
 
 
     // Properties
@@ -501,6 +502,25 @@ class ListsController extends BaseController
             throw new HttpException(403, Craft::t('wishlist', 'Shared lists cannot be modified or used to populate private field values.'));
         }
 
+        // Saving a cart deletes any line items that aren't on the copy being saved, so two requests at once can each drop what
+        // the other added. Take the lock that Commerce's own cart action uses, before loading the cart. PHP's own session files
+        // already make the second request wait, but sessions stored in the database or Redis don't.
+        $cartMutexKey = $this->_getCartMutexKey();
+
+        if ($cartMutexKey && !Craft::$app->getMutex()->acquire($cartMutexKey, self::CART_MUTEX_TIMEOUT)) {
+            Wishlist::warning('Unable to get the cart lock within {timeout} seconds, so nothing from list {listId} was added to the cart.', [
+                'timeout' => self::CART_MUTEX_TIMEOUT,
+                'listId' => $list->id,
+            ]);
+
+            return $this->returnError('Unable to add items to cart.', [
+                'list' => $list,
+            ]);
+        }
+
+        // A read replica may not have what the previous request saved yet. Craft already does this for POST requests.
+        Craft::$app->getDb()->enableReplicas = false;
+
         $cart = Commerce::getInstance()->getCarts()->getCart(true);
         $itemIdsToRemove = [];
         $lineItemKeys = [];
@@ -602,6 +622,8 @@ class ListsController extends BaseController
         }
 
         if (!Craft::$app->getElements()->saveElement($cart, false)) {
+            $this->_releaseCartLock($cartMutexKey);
+
             return $this->returnError('Unable to add items to cart.', [
                 'list' => $list,
             ]);
@@ -634,6 +656,9 @@ class ListsController extends BaseController
         if ($canModifyList && $this->request->getParam('clearList')) {
             Wishlist::$plugin->getItems()->deleteItemsForList($listId, null, $droppedItemIds);
         }
+
+        // Hold the lock until here, so pressing the same button twice finds the removed items gone the second time
+        $this->_releaseCartLock($cartMutexKey);
 
         return $this->returnSuccess('Items added to cart.', [], $list);
     }
@@ -1369,6 +1394,35 @@ class ListsController extends BaseController
     private function _getLineItemKey(LineItem $lineItem): string
     {
         return $lineItem->purchasableId . ':' . $lineItem->getOptionsSignature();
+    }
+
+    private function _getCartMutexKey(): ?string
+    {
+        // The same name as Commerce uses, so its own cart and payment requests wait for this one as well
+        $cartNumber = $this->request->getCookies()->getValue(Commerce::getInstance()->getCarts()->cartCookie['name']);
+
+        // A visitor without a cart yet has nothing to protect
+        if (!$cartNumber) {
+            return null;
+        }
+
+        $mutexKey = 'order:' . $cartNumber;
+
+        // When run from inside another action that has the lock, it can't be taken again and mustn't be released early
+        return Craft::$app->getMutex()->isAcquired($mutexKey) ? null : $mutexKey;
+    }
+
+    private function _releaseCartLock(?string $mutexKey): void
+    {
+        if (!$mutexKey) {
+            return;
+        }
+
+        try {
+            Craft::$app->getMutex()->release($mutexKey);
+        } catch (Throwable) {
+            // The completed request must retain its result if lock cleanup is unavailable.
+        }
     }
 
     private function _renderEmail(string $key, array $variables): Message
