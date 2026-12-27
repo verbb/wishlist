@@ -39,6 +39,12 @@ class UrlHelper extends CraftUrlHelper
         return self::_itemActionUrl('wishlist/items/remove', $element, ['wl' => $params]);
     }
 
+    public static function addToCartUrl(ListElement $list): string
+    {
+        // Commerce uses the cart for the store of the site the action runs on, so that has to be the current site
+        return self::_currentSiteActionUrl('wishlist/lists/add-to-cart', ['listId' => $list->id]);
+    }
+
     public static function encodeUrlParams(array $params, array $extraParams): string
     {
         $params = array_merge($params, $extraParams);
@@ -57,14 +63,22 @@ class UrlHelper extends CraftUrlHelper
 
     private static function _itemActionUrl(string $action, ElementInterface $element, array $params): string
     {
+        // The site an action runs on refuses other sites' elements, so only use the current site for its own
+        if ($element->siteId === Craft::$app->getSites()->getCurrentSite()->id) {
+            return self::_currentSiteActionUrl($action, $params);
+        }
+
+        return static::actionUrl($action, $params);
+    }
+
+    private static function _currentSiteActionUrl(string $action, array $params): string
+    {
         $generalConfig = Craft::$app->getConfig()->getGeneral();
         $currentSite = Craft::$app->getSites()->getCurrentSite();
 
-        // Craft's action URLs start at the web root, so on a site in a sub-folder they can run on another site, which
-        // refuses this site's elements. Use the current site's own URL for its elements. The primary site only needs that
-        // when it's in another site's folder.
+        // Craft's action URLs start at the web root, so on a site in a sub-folder they can run on another site. Use the
+        // current site's own URL instead. The primary site only needs that when it's in another site's folder.
         if (
-            $element->siteId === $currentSite->id &&
             Craft::$app->getRequest()->getIsSiteRequest() &&
             !$generalConfig->headlessMode &&
             (!$currentSite->primary || self::_isInsideAnotherSite($currentSite))

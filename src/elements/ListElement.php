@@ -473,7 +473,7 @@ class ListElement extends Element
 
     public function getAddToCartUrl(): string
     {
-        return UrlHelper::actionUrl('wishlist/lists/add-to-cart', ['listId' => $this->id]);
+        return UrlHelper::addToCartUrl($this);
     }
 
     public function beforeSave(bool $isNew): bool
