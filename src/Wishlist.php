@@ -31,6 +31,7 @@ use craft\events\DefineConsoleActionsEvent;
 use craft\events\DefineEditUserScreensEvent;
 use craft\events\DefineFieldLayoutFieldsEvent;
 use craft\events\DefineMetadataEvent;
+use craft\events\DeleteSiteEvent;
 use craft\events\RebuildConfigEvent;
 use craft\events\RegisterComponentTypesEvent;
 use craft\events\RegisterEmailMessagesEvent;
@@ -48,6 +49,7 @@ use craft\services\Fields;
 use craft\services\Gc;
 use craft\services\Gql;
 use craft\services\ProjectConfig;
+use craft\services\Sites;
 use craft\services\SystemMessages;
 use craft\services\UserPermissions;
 use craft\web\UrlManager;
@@ -91,6 +93,7 @@ class Wishlist extends Plugin
         $this->_registerElementTypes();
         $this->_registerProjectConfigEventHandlers();
         $this->_registerGarbageCollection();
+        $this->_registerSiteEventListeners();
         $this->_registerTemplateHooks();
         $this->_registerGraphQl();
         $this->_registerFeedMeSupport();
@@ -282,6 +285,17 @@ class Wishlist extends Plugin
             $gc = Craft::$app->getGc();
             $gc->deletePartialElements(ListElement::class, '{{%wishlist_lists}}', 'id');
             $gc->deletePartialElements(Item::class, '{{%wishlist_items}}', 'id');
+        });
+    }
+
+    private function _registerSiteEventListeners(): void
+    {
+        Event::on(Sites::class, Sites::EVENT_BEFORE_DELETE_SITE, function(DeleteSiteEvent $event) {
+            $this->getItems()->handleBeforeDeleteSite($event);
+        });
+
+        Event::on(Sites::class, Sites::EVENT_AFTER_DELETE_SITE, function(DeleteSiteEvent $event) {
+            $this->getItems()->handleAfterDeleteSite($event);
         });
     }
 

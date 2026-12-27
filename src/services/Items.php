@@ -11,9 +11,15 @@ use craft\base\Element;
 use craft\base\Component;
 use craft\base\ElementInterface;
 use craft\base\NestedElementInterface;
+use craft\db\Query;
+use craft\db\Table;
+use craft\events\DeleteSiteEvent;
 use craft\helpers\ArrayHelper;
+use craft\helpers\Db;
 use craft\helpers\Json;
 use craft\models\Site;
+
+use Throwable;
 
 class Items extends Component
 {
@@ -21,6 +27,12 @@ class Items extends Component
     // =========================================================================
 
     public const EVENT_MODIFY_SUPPORTED_ELEMENT_TYPES = 'modifySupportedElementTypes';
+
+
+    // Properties
+    // =========================================================================
+
+    private array $_siteTransfers = [];
 
 
     // Public Methods
@@ -168,9 +180,77 @@ class Items extends Component
         return $rootOwner->getUrl() !== null;
     }
 
+    public function handleBeforeDeleteSite(DeleteSiteEvent $event): void
+    {
+        // Only this event says where the site's content is going, but nothing has moved yet and the deletion can still be
+        // cancelled. Remember it for when the site has been deleted.
+        $this->_siteTransfers[$event->site->id] = $event->transferContentTo;
+    }
+
+    public function handleAfterDeleteSite(DeleteSiteEvent $event): void
+    {
+        $siteId = $event->site->id;
+        $transferContentTo = $this->_siteTransfers[$siteId] ?? null;
+        unset($this->_siteTransfers[$siteId]);
+
+        // There's nothing to follow if the content was deleted, or if the deletion came from project config
+        if (!$transferContentTo) {
+            return;
+        }
+
+        try {
+            $this->_transferItems($siteId, $transferContentTo);
+        } catch (Throwable $e) {
+            // The site is already deleted, and an exception here would stop Craft from finishing
+            Wishlist::error('Unable to move items from site {siteId} to site {transferContentTo}. {message}', [
+                'siteId' => $siteId,
+                'transferContentTo' => $transferContentTo,
+                'message' => $e->getMessage(),
+            ]);
+        }
+    }
+
 
     // Private Methods
     // =========================================================================
+
+    private function _transferItems(int $fromSiteId, int $toSiteId): void
+    {
+        // Craft only moves entries that weren't on any other site. Those now have a row for the new site and none for the old
+        // one, while an entry that's on several sites still has both.
+        $movedEntryIds = (new Query())
+            ->select(['entries.id'])
+            ->from(['entries' => Table::ENTRIES])
+            ->innerJoin(['newSite' => Table::ELEMENTS_SITES], ['and', '[[newSite.elementId]] = [[entries.id]]', ['newSite.siteId' => $toSiteId]])
+            ->leftJoin(['oldSite' => Table::ELEMENTS_SITES], ['and', '[[oldSite.elementId]] = [[entries.id]]', ['oldSite.siteId' => $fromSiteId]])
+            ->where(['oldSite.id' => null]);
+
+        $condition = ['and', ['elementSiteId' => $fromSiteId], ['elementId' => $movedEntryIds]];
+
+        // Leave an item where it is if its list already has the same one for the new site
+        if (!Wishlist::$plugin->getSettings()->allowDuplicates) {
+            $duplicateIds = (new Query())
+                ->select(['items.id'])
+                ->from(['items' => '{{%wishlist_items}}'])
+                ->innerJoin(['copies' => '{{%wishlist_items}}'], '[[copies.listId]] = [[items.listId]] AND [[copies.elementId]] = [[items.elementId]] AND [[copies.optionsSignature]] = [[items.optionsSignature]]')
+                ->innerJoin(['copyElements' => Table::ELEMENTS], '[[copyElements.id]] = [[copies.id]]')
+                ->where([
+                    'items.elementSiteId' => $fromSiteId,
+                    'items.elementId' => $movedEntryIds,
+                    'copies.elementSiteId' => $toSiteId,
+                    'copyElements.dateDeleted' => null,
+                    'copyElements.draftId' => null,
+                ])
+                ->column();
+
+            $condition[] = ['not', ['id' => $duplicateIds]];
+        }
+
+        // Keep the dates, as merging lists on login uses them to pick which copy to keep
+        Db::update('{{%wishlist_items}}', ['elementSiteId' => $toSiteId], $condition, [], false);
+
+        Wishlist::$plugin->getLists()->clearSavedElements();
+    }
 
     private function _getRootOwner(ElementInterface $element): ElementInterface
     {
