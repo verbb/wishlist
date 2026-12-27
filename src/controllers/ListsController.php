@@ -514,18 +514,19 @@ class ListsController extends BaseController
         }
 
         foreach (ArrayHelper::index($list->getItems(), 'id') as $key => $item) {
+            // Check if we're trying to add specific purchasables - default to adding all. Do this first, so the linked
+            // elements of the other items aren't loaded.
+            if ($addingPurchasables) {
+                // If there's no supplied data for this item, don't add it to the cart
+                $itemData = $this->request->getParam("purchasables.{$key}", '');
+
+                if (!$itemData) {
+                    continue;
+                }
+            }
+
             if (is_a($item->getElement(), Purchasable::class)) {
                 $purchasable = $item->getElement();
-
-                // Check if we're trying to add specific purchasables - default to adding all
-                if ($addingPurchasables) {
-                    // If there's no supplied data for this item, don't add it to the cart
-                    $itemData = $this->request->getParam("purchasables.{$key}", '');
-
-                    if (!$itemData) {
-                        continue;
-                    }
-                }
 
                 $note = $this->request->getParam("purchasables.{$key}.note", '');
                 $options = $this->request->getParam("purchasables.{$key}.options") ?: [];
