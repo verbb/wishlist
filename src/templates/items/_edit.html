@@ -84,8 +84,10 @@
         {% set supportedElementTypes = craft.wishlist.plugin.items.getSupportedElementTypes() %}
         {% set settingsDefault = craft.wishlist.plugin.getSettings().defaultCpItemElementType %}
         {% set defaultElementClass = (settingsDefault and settingsDefault in supportedElementTypes) ? settingsDefault : 'craft\\elements\\Entry' %}
-        {% set itemElements = item.element ? [item.element] %}
-        {% set itemElementType = (item.element ? className(item.element) : defaultElementClass) | kebab %}
+        {# A custom field called `element` hides `item.element`, and saving the page would then unlink the element #}
+        {% set itemElement = item.getElement() %}
+        {% set itemElements = itemElement ? [itemElement] %}
+        {% set itemElementType = (itemElement ? className(itemElement) : defaultElementClass) | kebab %}
 
         {{ forms.selectField({
             label: 'Element Type' | t('wishlist'),

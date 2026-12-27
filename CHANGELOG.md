@@ -19,6 +19,7 @@
 - Fixed an item losing its element when it was saved in the control panel and its element type was no longer supported, or its element couldn’t be found.
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.
 - Fixed the edit link in an item’s control panel slideout opening its unsaved draft, so saving or deleting there didn’t change the item.
+- Fixed the list and item edit pages breaking when a custom field uses the handle `type`, `user` or `element`.
 - Fixed item options in the control panel showing accented characters, emoji and slashes as escape codes.
 - Fixed disabled lists missing from the user’s Wishlist tab in the control panel.
 - Fixed searches finding an item by its previous element’s title after its element was changed in the control panel.

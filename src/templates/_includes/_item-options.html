@@ -1,8 +1,8 @@
-{% if element.options | length %}
+{% if element.getOptions() | length %}
     {# The filter escapes other scripts, emoji and slashes unless it's told not to #}
     {% set flags = constant('JSON_PRETTY_PRINT') b-or constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') %}
 
-    <pre class="pane"><code>{{ element.options | json_encode(flags) }}</code></pre>
+    <pre class="pane"><code>{{ element.getOptions() | json_encode(flags) }}</code></pre>
 {% else %}
     <pre class="pane"><code>{{ 'No item options.' | t('wishlist') }}</code></pre>
 {% endif %}

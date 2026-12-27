@@ -66,8 +66,9 @@
     <div id="items" class="">
         <h2>{{ 'List Items' | t('wishlist') }}</h2>
 
-        {# The list is saved first, so a new list's ID comes from the saved list. #}
-        {% set addItemRedirect = 'wishlist/lists/' ~ list.type.handle ~ '/{id}/items/new' %}
+        {# The list is saved first, so a new list's ID comes from the saved list. Call the methods for the list's own
+            values on this page, as a custom field called `type` or `user` hides `list.type` or `list.user`. #}
+        {% set addItemRedirect = 'wishlist/lists/' ~ list.getType().handle ~ '/{id}/items/new' %}
         {# Include disabled items, which `list.getItems()` leaves out, so they can still be edited or re-enabled. #}
         {% set itemIds = list.id ? craft.wishlist.items().listId(list.canonicalId).status(null).ids() : [] %}
 
@@ -148,7 +149,7 @@
             name: 'userId',
             elementType: 'craft\\elements\\User',
             limit: 1,
-            elements: (list.user is defined and list.user ? [list.user]),
+            elements: (list.getUser() ? [list.getUser()]),
         }) }}
     </div>
 
@@ -158,7 +159,7 @@
         <div class="meta read-only">
             <div class="data">
                 <h5 class="heading">{{ 'List Type' | t('wishlist') }}</h5>
-                <div class="value"><code>{{ list.type.name }}</code></div>
+                <div class="value"><code>{{ list.getType().name }}</code></div>
             </div>
         </div>
 
@@ -181,7 +182,7 @@
                 <h5 class="heading">{{ 'Owner Type' | t('wishlist') }}</h5>
 
                 <div class="value">
-                    {% if list.user %}
+                    {% if list.getUser() %}
                         {{ 'User' | t('wishlist') }}
                     {% elseif list.userId %}
                         {{ 'Deleted user' | t('wishlist') }}
