@@ -429,6 +429,21 @@ let data = {
 data[csrfTokenName] = csrfTokenValue;
 ```
 
+### Guests Saving Items Quickly
+The first time a guest saves something, Wishlist creates an ID for them and sends it back in a cookie. When the page saves with JavaScript, a guest can save a second item before the first reply arrives. Each request can then create its own ID and list, and the browser only keeps one ID. Both replies say the item was saved, but only one of the items is in the guest's list.
+
+To prevent this, give guests their ID when the page loads by calling `craft.wishlist.getUserList()` in the page's template, even if you don't use the list it returns. Keep the call outside any `{% cache %}` tag, so it runs for every visitor.
+
+```twig
+{% do craft.wishlist.getUserList() %}
+```
+
+You don't need to add this to a page that already calls `craft.wishlist.getUserList()`, such as one that [checks if an item is in the list](docs:template-guides/managing-items#check-if-in-list).
+
+On a statically cached page, the template doesn't run for each visitor, so the call has to be made another way. Put it in a small template that isn't cached, fetch that template when the page loads, and wait for its response before letting guests save anything.
+
+If your script saves several items at once, send them in a single request with `items[]`, as shown in [Multiple Items](docs:template-guides/managing-items#multiple-items).
+
 ## Message Flash
 When performing any of the above actions a "Flash message" will appear based on whether the task you complete was successful or failed. You can modify these messages for your own needs by providing extra params in your request.
 
