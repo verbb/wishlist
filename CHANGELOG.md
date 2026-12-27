@@ -12,6 +12,7 @@
 - Fixed logging in with `mergeLastListOnLogin` enabled keeping an older copy of an item instead of the one updated last.
 - Fixed lists being purged as inactive shortly after their title, status or custom fields were updated.
 - Fixed an error on the Lists page and during garbage collection when a purge duration is set to zero. Zero now means those lists are never purged.
+- Fixed resaving items, such as with the `resave/wishlist-items` command, stopping their lists from being purged as inactive.
 - Fixed items being saved twice, or a second list being created, when a logged-in user’s requests overlap on sites that store sessions in the database.
 - Fixed an item losing its element when it was saved in the control panel and its element type was no longer supported, or its element couldn’t be found.
 - Fixed saving unsaved changes to a list or item in the control panel slideout undoing newer changes, such as the list’s owner or the item’s options.

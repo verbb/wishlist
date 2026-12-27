@@ -523,10 +523,20 @@ class Item extends Element
 
         parent::afterSave($isNew);
 
+        $hasMoved = $previousListId && $previousListId !== $this->listId;
+
+        // A bulk resave isn't activity unless it moves the item, but it can still change what the list's cached output shows
+        if ($this->resaving && !$hasMoved) {
+            Wishlist::$plugin->getPdf()->invalidateListCache($this->listId);
+            Wishlist::$plugin->getLists()->clearSavedElements();
+
+            return;
+        }
+
         // Item changes keep the parent list active for guest-retention decisions.
         Wishlist::$plugin->getLists()->touchList($this->listId);
 
-        if ($previousListId && $previousListId !== $this->listId) {
+        if ($hasMoved) {
             Wishlist::$plugin->getLists()->touchList($previousListId);
         }
     }
