@@ -174,7 +174,7 @@ class WishlistItem extends Element
         } elseif ($match === 'reference') {
             $query->reference(Db::escapeParam($value));
         } elseif ($match === 'title') {
-            $query->title(Db::escapeParam($value));
+            $query->title(FeedMeHelper::escapeParam($value));
         } else {
             $query = null;
         }
@@ -271,7 +271,7 @@ class WishlistItem extends Element
 
         // Any other match is a query param, such as `slug`, a Commerce `sku`, or a custom field handle
         try {
-            Craft::configure($query, [$match => Db::escapeParam($value)]);
+            Craft::configure($query, [$match => FeedMeHelper::escapeParam($value)]);
         } catch (UnknownPropertyException|UnknownMethodException) {
             throw new Exception(sprintf('%s elements can’t be matched by `%s`.', $elementType::displayName(), $match));
         }

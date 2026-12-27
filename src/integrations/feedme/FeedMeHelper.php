@@ -63,7 +63,7 @@ class FeedMeHelper
         }
 
         // Feed values are matched literally, so characters like `*` or `,` aren't read as query syntax
-        $value = Db::escapeParam($value);
+        $value = self::escapeParam($value);
 
         if (in_array($match, ['email', 'username', 'fullName'], true)) {
             return $query->$match($value)->one();
@@ -75,6 +75,18 @@ class FeedMeHelper
         }
 
         return $query->$match($value)->one();
+    }
+
+    /**
+     * Escapes a feed value for a query param that uses `Db::parseParam()`, so it only matches that exact value.
+     */
+    public static function escapeParam(string $value): string
+    {
+        $value = Db::escapeParam($value);
+
+        // Craft still reads `and`, `or` or `not` as an operator when it's the first word, such as in “And Then There
+        // Were None”, and drops it from the value. An explicit `=` in front stops that.
+        return preg_match('/^(?:and|or|not)(?: |$)/i', $value) ? "=$value" : $value;
     }
 
 
