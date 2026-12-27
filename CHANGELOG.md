@@ -18,6 +18,7 @@
 - Fixed add and toggle links not working for elements on a site in a sub-folder, when `omitScriptNameInUrls` is enabled. Add, toggle and remove links now run on the current site, so a relative `redirect` shouldn’t include the site’s sub-folder.
 - Fixed adding a list to the cart losing quantity when the list has the same product more than once and it’s already in the cart.
 - Fixed adding a list to the cart showing an error page when the list doesn’t exist, such as when the visitor hasn’t saved anything yet.
+- Fixed an error when adding a list to the cart if it has a product that isn’t available on the current site.
 - Fixed relation, Matrix, Addresses, Country, JSON and Content Block fields not adding their values properly when populating line item options from list or item fields.
 - Fixed logging in with `mergeLastListOnLogin` enabled removing list items that have unsaved changes in the control panel.
 - Fixed logging in with `mergeLastListOnLogin` enabled keeping an older copy of an item instead of the one updated last.

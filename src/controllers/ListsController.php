@@ -543,6 +543,15 @@ class ListsController extends BaseController
 
                 // Ignore zero value qty for multi-add forms https://github.com/craftcms/commerce/issues/330#issuecomment-384533139
                 if ($qty > 0) {
+                    // An item saved from another site can be for a product that isn't sold on the cart's site, and Commerce throws
+                    // an exception for those. Skip it, so the rest of the list is still added. The empty key never matches a
+                    // line item in the cart, so the item stays in the list.
+                    if ($purchasable->siteId !== $cart->orderSiteId && !Commerce::getInstance()->getPurchasables()->getPurchasableById($purchasable->id, $cart->orderSiteId, $cart->getCustomer()?->id)) {
+                        $lineItemKeys[$item->id] = '';
+
+                        continue;
+                    }
+
                     $lineItem = Commerce::getInstance()->getLineItems()->resolveLineItem($cart, $purchasable->id, $options);
 
                     // New line items already have a qty of one.
