@@ -314,7 +314,7 @@ For example, you might like to add a single element to all the lists a user has.
 Similarly, you can follow the same structure for other actions like remove/toggle/update.
 
 ## Item Options
-You can also store additional, arbitrary content alongside a Wishlist item in the form of item options. This content won't be visible to users, unless you decide to output it. It will be visible in the control panel, when editing an item.
+You can also store additional, arbitrary content alongside a Wishlist item in the form of item options. This content won't be visible to users, unless you decide to output it. To see it when editing an item in the control panel, go to **Wishlist** → **List Types**, edit the list type and add the **Options** field to its **Item Fields** layout.
 
 ::: code
 ```twig Form
