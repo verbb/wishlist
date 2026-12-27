@@ -148,6 +148,20 @@ class ListTypes extends Component
         // Make sure fields and sites are processed
         ProjectConfigHelper::ensureAllFieldsProcessed();
 
+        // Handles are unique in the database. If another list type still has this one, it may be renamed or deleted later in
+        // the same deployment, so process it first, outside this list type's transaction. Swapped handles still fail, as
+        // Craft won't process a list type again while it's in progress.
+        $otherListTypeUid = (new Query())
+            ->select(['uid'])
+            ->from(['{{%wishlist_listtypes}}'])
+            ->where(['handle' => $data['handle']])
+            ->andWhere(['not', ['uid' => $listTypeUid]])
+            ->scalar();
+
+        if ($otherListTypeUid) {
+            Craft::$app->getProjectConfig()->processConfigChanges(self::CONFIG_LISTTYPES_KEY . '.' . $otherListTypeUid);
+        }
+
         $db = Craft::$app->getDb();
         $transaction = $db->beginTransaction();
         $fieldsService = Craft::$app->getFields();
