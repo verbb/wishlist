@@ -52,6 +52,7 @@
 - Fixed PDFs attached to share emails being left in Craft’s temp folder.
 - Fixed resized images missing from list PDFs the first time they’re used.
 - Fixed large PDFs failing with a “too many requests” error when the cache can’t store them.
+- Fixed dates and numbers in downloaded list PDFs using another language’s format, when something else had formatted one earlier in the request. Dates and numbers in the PDF’s filename now always use the format of the site the link is opened on.
 - Fixed `craft.wishlist.getUserList()` causing an error when passed query params such as `orderBy` or `with` and the visitor has no matching list.
 - Fixed `list.hasItem()` and `item.inList()` returning `true` for every item when the list hasn’t been saved yet.
 - Fixed `list.hasItem()` and `item.inList()` matching unrelated items when the item’s element has been permanently deleted.
