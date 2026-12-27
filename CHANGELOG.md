@@ -6,6 +6,7 @@
 - Added the ability to use an item’s options as a unique identifier in Feed Me feeds, so the same element can be imported more than once with different options.
 
 ### Changed
+- Improved the performance of loading list items for users, and for older items saved without a site.
 - Improved the performance of finding a list by its reference on sites with many lists.
 - Updated Plugin Kit to 2.6.1 and the frontend build toolchain to Vite 8.3.8.
 

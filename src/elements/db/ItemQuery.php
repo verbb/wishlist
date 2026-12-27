@@ -5,6 +5,9 @@ use verbb\wishlist\Wishlist;
 use verbb\wishlist\elements\Item;
 use verbb\wishlist\helpers\ElementPermissions;
 
+use craft\base\ElementInterface;
+use craft\db\Query;
+use craft\db\Table;
 use craft\elements\db\ElementQuery;
 use craft\helpers\Db;
 
@@ -30,6 +33,9 @@ class ItemQuery extends ElementQuery
         'wishlist_items.id' => SORT_ASC,
     ];
 
+    private array $_untitledRows = [];
+    private array $_linkedElements = [];
+
 
     // Public Methods
     // =========================================================================
@@ -44,6 +50,34 @@ class ItemQuery extends ElementQuery
             default:
                 parent::__set($name, $value);
         }
+    }
+
+    public function populate($rows): array
+    {
+        // An item loads its linked element when there was no title to join, such as for users, or items saved without a
+        // site. Note those rows here, so `createElement()` can load their elements together.
+        $this->_untitledRows = array_filter($rows, fn($row) => $this->_isUntitledRow($row));
+        $this->_linkedElements = [];
+
+        $elements = parent::populate($rows);
+
+        // Eager-loading asks for arrays, then passes each one to `createElement()`, so only clear these for elements
+        if (!$this->asArray) {
+            $this->_untitledRows = [];
+            $this->_linkedElements = [];
+        }
+
+        return $elements;
+    }
+
+    public function createElement(array $row): ElementInterface
+    {
+        // Without a match, the item still looks for its element by itself
+        if ($this->_isUntitledRow($row) && $element = $this->_getLinkedElement($row)) {
+            $row['element'] = $element;
+        }
+
+        return parent::createElement($row);
     }
 
     public function elementId($value): static
@@ -261,5 +295,78 @@ class ItemQuery extends ElementQuery
         $this->subQuery->andWhere([
             'wishlist_lists.typeId' => Wishlist::$plugin->getListTypes()->getEditableListTypeIds(),
         ]);
+    }
+
+    private function _isUntitledRow(array $row): bool
+    {
+        return !empty($row['elementId']) && !isset($row['elementTitle']);
+    }
+
+    private function _getLinkedElement(array $row): ?ElementInterface
+    {
+        if ($this->_untitledRows) {
+            $rows = $this->_untitledRows;
+            $this->_untitledRows = [];
+
+            // A single item does the same thing by itself
+            if (count($rows) > 1) {
+                $this->_loadLinkedElements($rows);
+            }
+        }
+
+        return $this->_linkedElements[$this->_getLinkedElementKey($row)] ?? null;
+    }
+
+    private function _loadLinkedElements(array $rows): void
+    {
+        // Items from earlier versions can be missing their element type as well
+        $unknownIds = array_column(array_filter($rows, fn($row) => !isset($row['elementClass'])), 'elementId');
+        $elementTypes = [];
+
+        if ($unknownIds) {
+            $elementTypes = (new Query())
+                ->select(['type'])
+                ->from([Table::ELEMENTS])
+                ->where(['id' => $unknownIds])
+                ->indexBy('id')
+                ->column();
+        }
+
+        $keys = [];
+
+        foreach ($rows as $row) {
+            $elementType = $row['elementClass'] ?? $elementTypes[$row['elementId']] ?? null;
+
+            if ($elementType && class_exists($elementType)) {
+                $keys[$elementType][$row['elementSiteId'] ?? ''][$row['elementId']][] = $this->_getLinkedElementKey($row);
+            }
+        }
+
+        foreach ($keys as $elementType => $keysBySite) {
+            foreach ($keysBySite as $siteId => $keysById) {
+                // Use the same params as `Elements::getElementById()`, which `Item::getElement()` uses
+                $elements = $elementType::find()
+                    ->id(array_keys($keysById))
+                    ->siteId($siteId ?: null)
+                    ->status(null)
+                    ->drafts(null)
+                    ->provisionalDrafts(null)
+                    ->revisions(null)
+                    ->all();
+
+                foreach ($elements as $element) {
+                    // These are only together because of the items, so they aren't each other's next or previous element
+                    $element->setNext(false);
+                    $element->setPrev(false);
+
+                    $this->_linkedElements += array_fill_keys($keysById[$element->id], $element);
+                }
+            }
+        }
+    }
+
+    private function _getLinkedElementKey(array $row): string
+    {
+        return implode('-', [$row['elementClass'] ?? '', $row['elementSiteId'] ?? '', $row['elementId']]);
     }
 }
