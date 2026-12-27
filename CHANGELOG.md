@@ -36,6 +36,7 @@
 - Fixed the Wishlist Usage widget counting unsaved control panel changes to lists and items as extra lists and saved items.
 - Fixed the Most Saved Items widget and `craft.wishlist.mostSaved()` leaving out or undercounting elements with items saved in the control panel before 3.2.0, or from Matrix blocks before Craft 5.
 - Fixed elements in the Most Saved Items widget not linking to their edit pages.
+- Fixed `since` dates passed to `craft.wishlist.mostSaved()` and `craft.wishlist.saveCount()` being read as UTC instead of the site’s time zone.
 
 ## 3.2.0 - 2026-12-19
 

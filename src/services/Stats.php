@@ -185,7 +185,8 @@ class Stats extends Component
         }
 
         if (isset($criteria['since']) && !$criteria['since'] instanceof DateTime) {
-            $since = DateTimeHelper::toDateTime($criteria['since']);
+            // Assume dates without a time zone are in the system time zone, like Craft's own date params
+            $since = DateTimeHelper::toDateTime($criteria['since'], true);
 
             if (!$since) {
                 throw new InvalidArgumentException('Invalid Wishlist stats `since` date.');
