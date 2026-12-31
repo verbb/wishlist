@@ -32,7 +32,7 @@ class ListTypesController extends Controller
         return $this->renderTemplate('wishlist/list-types/index', compact('listTypes'));
     }
 
-    public function actionEditListType(int $listTypeId = null, ListType $listType = null): Response
+    public function actionEditListType(?int $listTypeId = null, ?ListType $listType = null): Response
     {
         $variables = [
             'listTypeId' => $listTypeId,

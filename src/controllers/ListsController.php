@@ -135,7 +135,7 @@ class ListsController extends BaseController
         return $this->renderTemplate('wishlist/lists/index');
     }
 
-    public function actionEditList(string $listTypeHandle, int $listId = null, ListElement $list = null): Response
+    public function actionEditList(string $listTypeHandle, ?int $listId = null, ?ListElement $list = null): Response
     {
         $this->requireCpRequest();
 

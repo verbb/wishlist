@@ -24,12 +24,12 @@ class OptionsField extends BaseField
     // Protected Methods
     // =========================================================================
 
-    protected function defaultLabel(ElementInterface $element = null, bool $static = false): ?string
+    protected function defaultLabel(?ElementInterface $element = null, bool $static = false): ?string
     {
         return Craft::t('wishlist', 'Options');
     }
 
-    protected function inputHtml(ElementInterface $element = null, bool $static = false): ?string
+    protected function inputHtml(?ElementInterface $element = null, bool $static = false): ?string
     {
         return Craft::$app->getView()->renderTemplate('wishlist/_includes/_item-options', [
             'element' => $element,

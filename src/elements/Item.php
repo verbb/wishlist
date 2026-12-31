@@ -53,7 +53,7 @@ class Item extends Element
         return new ItemQuery(static::class);
     }
 
-    public static function defineSources(string $context = null): array
+    public static function defineSources(?string $context = null): array
     {
         $listTypeIds = Wishlist::$plugin->getListTypes()->getEditableListTypeIds();
 
@@ -88,7 +88,7 @@ class Item extends Element
         return $actions;
     }
 
-    protected static function defineActions(string $source = null): array
+    protected static function defineActions(?string $source = null): array
     {
         $actions = [];
 
@@ -354,7 +354,7 @@ class Item extends Element
         }
     }
 
-    public function getInList(ListElement $list = null): bool
+    public function getInList(?ListElement $list = null): bool
     {
         // Default to searching in the same list
         $list = $list ?? $this->getList();

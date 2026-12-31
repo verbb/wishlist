@@ -318,7 +318,7 @@ class Lists extends Component
         $this->consolidateListsToUser($user);
     }
 
-    public function consolidateListsToUser(UserElement $user, array $lists = null): bool
+    public function consolidateListsToUser(UserElement $user, ?array $lists = null): bool
     {
         $listsChanged = false;
         $itemsChanged = false;

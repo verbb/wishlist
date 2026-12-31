@@ -168,7 +168,7 @@ class Gql extends GqlHelper
         }
 
         if (is_a($element, 'craft\\commerce\\elements\\Variant', false)) {
-            $product = $element->getProduct();
+            $product = $element->getOwner();
 
             return $product !== null && self::canQueryLinkedElement($product, $schema);
         }

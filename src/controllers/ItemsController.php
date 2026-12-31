@@ -60,7 +60,7 @@ class ItemsController extends BaseController
         return true;
     }
 
-    public function actionEditItem(string $listTypeHandle, int $listId, int $itemId = null, Item $item = null): Response
+    public function actionEditItem(string $listTypeHandle, int $listId, ?int $itemId = null, ?Item $item = null): Response
     {
         $this->requireCpRequest();
 

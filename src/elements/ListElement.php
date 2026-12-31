@@ -48,7 +48,7 @@ class ListElement extends Element
         return true;
     }
 
-    public static function defineSources(string $context = null): array
+    public static function defineSources(?string $context = null): array
     {
         $listTypes = Wishlist::$plugin->getListTypes()->getEditableListTypes();
 
@@ -105,7 +105,7 @@ class ListElement extends Element
         return 'List';
     }
 
-    protected static function defineActions(string $source = null): array
+    protected static function defineActions(?string $source = null): array
     {
         $actions = [];
 
